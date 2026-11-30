@@ -1,15 +1,15 @@
-# LogiPulse – Warehouse Inventory & Support App
+# SmartStore – Warehouse Storage & Inventory Management System
 
-C304 Cloud App Development – CA1 (Frontend Prototype)
+C304 Cloud Development – CA1 (React Frontend Prototype)
 
-**Team members:** MayThinzarHtet, HeinThuNyiNyi, Jolin
+**Team No. 2:** June, Jolin, May
 **GitHub repository:** https://github.com/mthinzar/C304-CA1
 
 ---
 
-## 1. Setup and Run Instructions
+## 1. How to Run
 
-**Requirements:** Node.js and npm installed.
+**Requirements:** Node.js and npm
 
 ```bash
 git clone https://github.com/mthinzar/C304-CA1.git
@@ -20,289 +20,296 @@ npm start
 
 The app opens at `http://localhost:3000`.
 
-> Note: `node_modules` is not included in the repo or the submission zip. Run `npm install` first.
+> `node_modules` is not included in the repository or the submission zip. Run `npm install` first.
 
----
+### Demo accounts
 
-## 2. Problem Statement
+All passwords are `demo1234`.
 
-Many small and medium logistics and storage companies in Singapore still track their stock using spreadsheets, paper delivery orders and WhatsApp messages. This causes three main problems:
-
-1. **No clear record of stock movement.** Staff cannot easily see when stock came in or went out, who handled it, or how much is left.
-2. **Too many repeated customer questions.** Customers keep messaging staff to ask "Do you have this item?" or "Has my shipment left?", which takes up a lot of staff time.
-3. **Manual follow-ups.** When stock runs low, someone has to notice it and inform the team or customer by hand.
-
-### Real-world trends (2026)
-
-| Trend | How it relates to our problem | Feature we built |
+| Role | Email | What they can do |
 |---|---|---|
-| High warehouse rent and space constraints | Small warehouses cannot afford wasted rack space or misplaced items | Warehouse Zone Map showing how full each zone is |
-| Faster delivery demand | Tracking stock on WhatsApp or Excel causes mistakes, overselling and late orders | Stock-In/Out timeline with automatic low-stock alerts |
-| Connected software and smart support | SMEs need affordable all-in-one tools where a bot handles basic questions | Support chatbot with human handover |
+| Customer (FreshMart SG) | freshmart@smartstore.sg | See and manage their own stock, request collections |
+| Customer (Lim Hardware) | lim@smartstore.sg | Same as above, for Lim Hardware |
+| Customer (HomeCraft Furniture) | homecraft@smartstore.sg | Same as above, for HomeCraft Furniture |
+| Staff | staff@smartstore.sg | Manage all inventory, stock in / out, deliveries, bookings |
+| Admin | admin@smartstore.sg | Same as Staff |
+| Driver | driver@smartstore.sg | View and update their deliveries |
 
-Sources: Lalamove Singapore SME Survey, Enterprise Singapore EDGE Grant, EDB – CEVA Logistics & SIT Joint Innovation Lab.
+**NaviBot staff inbox login** (inside the chat, for Staff / Admin): `may@smartstore.sg` / `demo1234`
 
 ---
 
-## 3. Target Users and User Needs
+## 2. Business Idea
+
+**SmartStore** is a warehouse storage business in **Woodlands, Singapore**. It rents storage space to small and medium-sized businesses (SMEs). Customers book a Small, Medium or Large storage plan, upload their inventory, and track their stock, collections and deliveries online. SmartStore staff use the same website to manage the warehouse.
+
+---
+
+## 3. Problem Statement
+
+Many small businesses still manage their warehouse stock using Excel spreadsheets, WhatsApp messages and paper records. This causes:
+
+1. **Incorrect stock records.** Quantities are not updated when goods come in or go out.
+2. **Goods are hard to find.** Staff and customers don't know which zone, rack or shelf an item is on.
+3. **Too many repeated questions.** Customers keep messaging staff to ask about stock levels, opening hours or deliveries.
+
+SmartStore solves this by putting **storage booking, inventory, stock movements, deliveries and customer support in one website**.
+
+---
+
+## 4. Target Users and Needs
 
 | User | Needs |
 |---|---|
-| **Warehouse staff / admin** | See all stock and where it is stored, record stock in and out quickly, get alerted when stock is low, handle urgent customer chats |
-| **Customers / clients** | Check if an item is in stock, check shipment status, get help from a staff member when needed |
+| **Business customers** (e.g. FreshMart SG) | Book storage, upload inventory, check stock levels and locations, request goods collection, track deliveries, get quick answers |
+| **Warehouse staff / admin** | Manage all inventory, record stock in and out, assign storage locations, manage bookings and deliveries, reply to customer chats |
+| **Delivery drivers** | See their assigned deliveries and update the status |
+| **Guests** (not logged in) | View storage plans, warehouse location and opening hours |
 
-### Why a web app?
+### Why a web application?
 
-Staff and customers can use it from any device with a browser, there is nothing to install, and everyone sees the same up-to-date data in one place instead of across spreadsheets and chats.
+Customers, staff and drivers can use it from any device with a browser, without installing anything. All information is kept in one place instead of spread across spreadsheets and chats. React lets us build reusable components, and in CA2 the same frontend will connect to a Node.js backend and database.
 
 ---
 
-## 4. Features
+## 5. Features
 
-| Page | Features |
+| Page | What it does | Who can use it |
+|---|---|---|
+| **Home** | Introduction to SmartStore and its services | Everyone |
+| **Storage Plans** | Small ($100), Medium ($200) and Large ($350) per month. Each plan has 3 units, and a plan is disabled when fully booked. | Guests |
+| **Setup** (3 steps) | 1. Register a company account → 2. Simulated payment → 3. Import inventory from an **Excel (.xlsx)** file | New customers |
+| **Login** | Email and password login with an error message | Everyone |
+| **Dashboard** | Summary cards (products, total units, low / out of stock, active deliveries), "Most collected products" bar chart, quick actions, stock alerts | Logged-in users |
+| **Booking** | Customers book a plan with simulated payment. Staff can cancel bookings. | Customer, Staff, Admin |
+| **Inventory** | Search, **add, edit and remove** products, with stock status (In stock / Low stock / Out of stock) | Customer, Staff, Admin |
+| **Storage Map** | Interactive warehouse floor plan with Zones A–C and their racks. Search highlights racks, zoom in and out, click a rack to see its products. Staff can **move a product** to another zone, rack or shelf. | Customer, Staff, Admin |
+| **Stock In / Stock Out** | Scan or enter a product ID, quantity and who received / collected it. Stock updates and a timestamped record is saved. | Staff, Admin |
+| **Stock Movement** | Customers request a goods collection (quantity, collection time, collector). Requests within 24 hours are marked **Urgent**. | Customer, Staff, Admin |
+| **Stock History** | Full history of stock movements and requests, with a details view | Customer, Staff, Admin |
+| **Deliveries** | Track deliveries. Staff and drivers update the status: Scheduled → In Transit → Arrived → Completed. | Customer, Staff, Admin, Driver |
+| **Location** | Warehouse location with a Google Maps directions link, plus opening hours with "Open now / Closed now" | Guests, Staff, Admin |
+| **NaviBot** (floating chat) | Answers common questions by keyword, accepts collection requests by chat, and hands over to a staff member. Includes Check stock, Plan a visit and Opening hours pages. | Everyone |
+| **NaviBot Staff Inbox** | Staff reply to customer chats, mark them urgent or resolved, and delete chats | Staff, Admin |
+
+### Role-based access
+
+What each user sees is decided in `App.js` from their role:
+
+- **Customers** only see **their own company's** products, history and deliveries (filtered by company name).
+- **Drivers** only see their assigned deliveries.
+- **Guests** cannot see inventory at all.
+
+In CA2 this will be enforced by the backend, so other companies' data never reaches the browser.
+
+---
+
+## 6. User Workflows
+
+**New customer**
+Home → Storage Plans → Choose plan → Register → Simulated payment → Upload Excel inventory → Login → Dashboard
+
+**Existing customer**
+Login → Dashboard → Inventory / Storage Map → Stock Movement (request collection) → Deliveries
+
+**Warehouse staff**
+Login → Dashboard → Inventory (add / edit / remove) → Storage Map (assign location) → Stock In / Stock Out → Deliveries → NaviBot inbox (reply to customers)
+
+**Driver**
+Login → Dashboard → Deliveries (update status)
+
+---
+
+## 7. React Concepts Used
+
+| Concept | Where it is used |
 |---|---|
-| **Dashboard** | Summary cards (total items, low stock, movements today, tickets waiting), Zone Map with progress bars, low-stock list, recent movements |
-| **Inventory** | Inventory table, search by name/SKU, filter by zone, stock status badges (In Stock / Low Stock / Out of Stock), Add Item form with validation |
-| **Stock Movements** | Stock-In / Stock-Out form with validation, movement timeline (newest first), filter by All / IN / OUT, simulated n8n low-stock alert log |
-| **Support Centre** | Customer view with chatbot and quick replies, "Talk to Human" handover, staff view with ticket queue, reply form, mark as resolved |
+| **Function components and props** (L2, L5) | Every page, e.g. `<Inventory items={visible} role={role} onSave={saveProduct} />` |
+| **Functions passed as props** (L6) | `onSave`, `onRemove`, `onMove`, `onRequest`, `onLogin`, `onNavigate` |
+| **props.children** (L6) | `Panel` component in NaviBot |
+| **Default prop values** (L6) | `ChatMessage({ sender = "bot" })`, `MessageInput({ placeholder = ... })` |
+| **useState** (L8) | Page, user, items, history, deliveries, bookings, form inputs |
+| **Controlled forms with validation** (L10) | Login, Setup, Inventory form, Stock In / Out, collection request, visit planner |
+| **Lists with `.map()` and `key`** (L4) | Product table, storage map zones and racks, history table, chat messages |
+| **Conditional rendering** (L4) | Role-based menus, stock status, empty states ("No products yet"), error and success messages |
+| **Updating arrays in state** (L9) | Add: `[...prev, row]`, Edit: `prev.map(...)`, Remove: `prev.filter(...)` |
+| **`filter()` and `reduce()`** (L9) | Customer data filtering, total stock units, "most collected" chart, new IDs |
+
+### CRUD
+
+| Data | Create | Read | Update | Delete |
+|---|---|---|---|---|
+| Products | Add product, Excel import | Inventory, Storage Map | Edit product, move location, stock in / out | Remove product |
+| Bookings | Book a plan | Booking page | Cancel booking | – |
+| Collection requests | Request form, NaviBot chat | Stock Movement, History | – | – |
+| Deliveries | – | Deliveries page | Update status | – |
+| NaviBot chats | New chat, messages | Chat, Staff Inbox | Talk to staff, resolve, mark urgent | Delete chat |
 
 ---
 
-## 5. Page and Navigation Flow
-
-Navigation is handled with a shared **Navbar** and a `currentView` state in `App.jsx` (React Router is not used in CA1).
+## 8. Project Structure
 
 ```
-Navbar:  Dashboard | Inventory | Movements | Support
-
-Dashboard ──► Inventory (view low stock items)
-          ──► Movements (view all movements)
-
-Inventory ──► Add Item ──► item appears in table
-
-Movements ──► Log Stock-In / Stock-Out
-              ──► quantity updates on Inventory
-              ──► low-stock alert added if below minimum
-
-Support (Customer view) ──► Bot replies ──► Talk to Human
-Support (Staff view)    ──► Select ticket ──► Reply ──► Mark as Resolved
+src/
+├── index.js              Starts the app
+├── App.js                Main state (user, items, history, deliveries, bookings), roles and page switching
+├── Pages.js              Inventory, Booking, StorageMap, Movement (Stock In / Out / History), Deliveries
+├── Dashboard.js          Dashboard summary, chart and stock alerts
+├── Login.js              Login form
+├── Setup.js              Register → Payment → Excel import
+├── StockMovement.js      Customer collection requests
+├── smartData.js          Mock data: inventory, companies, plans, deliveries, history
+├── naviData.js           NaviBot data: replies, opening hours, staff accounts, sample chats
+├── SmartStore.css        Main styles
+└── components/NaviBot/
+    ├── NaviBot.js        Chat state, customer and staff logic
+    ├── ChatBox.js        Customer chat box
+    ├── ChatParts.js      ChatMessage, Panel, MessageInput, getReply
+    ├── InfoPanels.js     Check stock, Location, Visit planner, Opening hours
+    ├── Staff.js          Staff login and Staff Inbox
+    └── NaviBot.css       NaviBot styles
 ```
+
+### Component tree
+
+```
+App
+├── Header (company, role, Login / Log out)
+├── Nav (pages depend on role)
+├── Main (one page shown at a time)
+│   ├── Home / Storage Plans / Location
+│   ├── Setup
+│   ├── Login
+│   ├── Dashboard
+│   ├── Booking
+│   ├── Inventory
+│   ├── StorageMap
+│   ├── StockMovement
+│   ├── Movement (Stock In / Stock Out / Stock History)
+│   ├── Deliveries
+│   └── NaviBot pages (StockInformation, WarehouseLocation, VisitPlanner, OpeningHours)
+└── NaviBot (floating chat)
+    ├── ChatBox
+    │   ├── ChatMessage × n
+    │   └── MessageInput
+    ├── StaffLogin
+    └── StaffInbox
+```
+
+Navigation uses a `page` state in `App.js` and conditional rendering (React Router is optional for CA1).
 
 ---
 
-## 6. Component Trees
+## 9. Mock Data
 
-### App
+All data is fictional and stored in `smartData.js` and `naviData.js`. `App.js` loads it into state, so changes (adding products, stock in / out) update every page straight away. Data resets when the page is refreshed, because there is no database until CA2.
 
-```
-App  [State: items, movements, alerts, tickets, currentView]
- ├── Navbar                     props: currentView, onNavigate
- └── (one page shown based on currentView)
-      ├── DashboardPage
-      ├── InventoryPage
-      ├── MovementTimelinePage
-      └── SupportChatPage
-```
-
-### Navbar (Shared)
-
-```
-Navbar                          props: currentView, onNavigate
- ├── <span> Logo ("LogiPulse")
- └── <div> Nav Links (.map over links array)
-      └── <button> × n → onNavigate(view)  [active class if currentView matches]
-```
-
-### DashboardPage
-
-```
-DashboardPage                   props: items, movements, tickets, zones, onNavigate
- ├── SummaryCards
- │    └── StatCard × 4          props: label, value
- ├── ZoneMap
- │    └── ZoneCard × 3 (.map)   props: zone, usedQty
- │         ├── Progress bar (used / capacity %)
- │         └── "Nearly full" [conditional, if ≥ 90%]
- ├── LowStockList               props: items (low stock only)
- │    └── "All items are well stocked." [if empty]
- └── RecentMovements            props: movements (latest 5)
-      └── MovementItem × n (.map)
-```
-
-### InventoryPage (Member 1)
-
-```
-InventoryPage                   props: items, onAddItem
- ├── <h1> "Warehouse Inventory"
- ├── Summary Cards (Total Items, Low-Stock Items)
- ├── InventoryFilters           [State: searchText, selectedZone]
- │    ├── <input> Search by name / SKU
- │    └── <select> Zone filter (All, Zone A, Zone B, Zone C)
- ├── InventoryTable             props: items (filtered)
- │    ├── InventoryRow × n (.map)   props: item
- │    │    └── StockBadge        props: quantity, minThreshold
- │    └── "No items match your search." [if filtered list is empty]
- └── AddItemForm                [State: formData, errors, successMessage]
-      ├── Inputs: SKU, Item Name, Storage Zone, Quantity, Min Threshold
-      ├── Error messages per field [conditional]
-      └── Success message [conditional]
-```
-
-### MovementTimelinePage (Member 2)
-
-```
-MovementTimelinePage            props: items, movements, alerts, onLogMovement
- ├── <h1> "Stock Movements"
- ├── LogMovementForm            props: items, onLogMovement
- │    │                         [State: itemId, type, quantity, party, errors]
- │    ├── Type toggle: Stock-In / Stock-Out
- │    ├── <select> Item (.map over items)
- │    ├── "Current stock: X units" [if an item is selected]
- │    ├── Quantity, Supplier / Customer inputs
- │    ├── Error message [conditional]
- │    └── Success message [conditional]
- ├── TimelineFilter             props: filterType, onFilterChange
- ├── MovementTimeline           props: movements (filtered, newest first)
- │    ├── MovementItem × n (.map)   props: movement
- │    │    └── TypeBadge         props: type ("IN" green / "OUT" red)
- │    └── "No movements yet." [if empty]
- └── AutomationLog              props: alerts
-      ├── <li> × n (.map) LOW_STOCK_ALERT messages
-      └── "No alerts triggered." [if empty]
-```
-
-### SupportChatPage (Member 3)
-
-```
-SupportChatPage                 props: tickets, items, onSendMessage, onEscalate, onResolve
- ├── <h1> "Support Centre"
- ├── ViewToggle                 [State: mode] Customer View / Staff View
- ├── CustomerChat  [if mode === "customer"]
- │    ├── Status bar (Bot / Waiting for staff / Resolved)
- │    ├── ChatMessage × n (.map)    props: message
- │    ├── QuickReplyButtons [if status is "Bot"]
- │    │    (Check stock, Storage rates, Shipment status)
- │    └── "Talk to Human" button [hidden once escalated]
- └── StaffQueue  [if mode === "staff"]
-      │                         [State: selectedTicketId, replyText]
-      ├── TicketCard × n (.map, only "Human Needed")   props: ticket, onSelect
-      ├── "No tickets waiting." [if none escalated]
-      └── Reply Panel [if a ticket is selected]
-           ├── ChatMessage × n (.map)
-           ├── Reply form + "Reply cannot be empty." [conditional]
-           └── "Mark as Resolved" button
-```
-
----
-
-## 7. Mock Data
-
-All starting data is stored in `src/data.js`. `App.jsx` imports it into state, and every page reads from that shared state through props. This means a change on one page (e.g. a Stock-Out) is shown on the other pages (Inventory, Dashboard).
-
-| Mock array | Example fields |
+| Data | Example fields |
 |---|---|
-| `items` | `id`, `sku`, `name`, `zone`, `quantity`, `minThreshold`, `lastUpdated` |
-| `movements` | `id`, `itemId`, `type` (IN/OUT), `quantity`, `party`, `handledBy`, `timestamp` |
-| `alerts` | `id`, `itemId`, `message`, `timestamp` |
-| `tickets` | `id`, `customerName`, `status`, `messages` (array of `{ sender, text, time }`) |
-| `zones` | `id`, `name`, `type` (Cold / Fragile / Bulk), `capacity` |
+| `initialInventory` (18 products, 3 companies) | `id`, `company`, `name`, `category`, `quantity`, `zone`, `rack`, `shelf` |
+| `companies` | FreshMart SG, Lim Hardware, HomeCraft Furniture |
+| `plans` | `name`, `price` |
+| `initialDeliveries` | `id`, `company`, `status`, `driver`, `vehicle`, `destination` |
+| `initialHistory` | `productId`, `type` (In / Out / Collection request), `quantity`, `before`, `after`, `time`, `collector`, `status`, `priority` |
+| `initialTickets` (NaviBot) | `customerName`, `status` (Bot / Waiting / Resolved), `urgent`, `messages` |
 
-Example:
+**Storage layout:** Zone A (Food & packaging), Zone B (Hardware & tools), Zone C (Furniture & home). Each zone has Racks 1–3, and each rack has Shelves 1–2.
 
-```js
-export const items = [
-  { id: 1, sku: "PKG-001", name: "Bubble Wrap", zone: "B", quantity: 28, minThreshold: 20, lastUpdated: "2026-11-18" },
-  { id: 2, sku: "CLD-014", name: "Frozen Seafood Crate", zone: "A", quantity: 6, minThreshold: 10, lastUpdated: "2026-11-17" },
-];
-```
+**Low stock rule:** a product is **Low stock** at 20 units or fewer, and **Out of stock** at 0.
+
+### Excel import templates
+
+The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hardware.xlsx`, `HomeCraft_Furniture.xlsx`) to test the Setup page. The import reads the `id`, `name`, `category` and `quantity` columns. Storage locations are assigned automatically. When testing, register with a **new** company name and email, because existing ones are rejected.
 
 ---
 
-## 8. Planned Backend Data Entities (CA2)
+## 10. Planned Backend for CA2
+
+### Data entities
 
 | Entity | Fields |
 |---|---|
-| **User** | id, name, email, password (hashed), role (staff / customer) |
-| **Item** | id, sku, name, zoneId, quantity, minThreshold, lastUpdated |
-| **Zone** | id, name, type, capacity |
-| **Movement** | id, itemId, type (IN/OUT), quantity, party, handledBy (userId), timestamp |
-| **Alert** | id, itemId, message, timestamp |
-| **Ticket** | id, customerId, status (Bot / Human Needed / Resolved), createdAt |
-| **Message** | id, ticketId, sender (bot / customer / staff), text, timestamp |
+| **User** | id, email, password (hashed), role (Customer / Staff / Admin / Driver), companyId |
+| **Company** | id, name |
+| **Plan** | id, name, price, totalUnits |
+| **Booking** | id, companyId, planId, status, createdAt |
+| **Product** | id, sku, companyId, name, category, quantity, zone, rack, shelf |
+| **StockMovement** | id, productId, type (In / Out / Collection request), quantity, before, after, collector, priority, status, requiredAt, createdAt |
+| **Delivery** | id, companyId, driverId, vehicle, destination, status |
+| **Ticket** | id, customerName, status (Bot / Waiting / Resolved), urgent |
+| **Message** | id, ticketId, sender (user / bot / staff), staffName, text, createdAt |
+
+### Planned API endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Create a company account |
+| POST | `/api/auth/login` | Log in and receive a token |
+| GET | `/api/plans` | List storage plans and availability |
+| GET | `/api/bookings` | List bookings (customers only get their own) |
+| POST | `/api/bookings` | Book a plan |
+| PATCH | `/api/bookings/:id` | Cancel a booking |
+| GET | `/api/products` | List products (customers only get their own company's) |
+| POST | `/api/products` | Add a product |
+| POST | `/api/products/import` | Import products from an Excel file |
+| PUT | `/api/products/:id` | Edit a product or change its location |
+| DELETE | `/api/products/:id` | Remove a product |
+| GET | `/api/movements` | Stock history |
+| POST | `/api/movements` | Stock in / stock out (updates quantity) |
+| POST | `/api/collections` | Customer collection request |
+| GET | `/api/deliveries` | List deliveries |
+| PATCH | `/api/deliveries/:id` | Update delivery status |
+| GET | `/api/tickets` | Staff inbox chats |
+| POST | `/api/tickets/:id/messages` | Send a chat message |
+| PATCH | `/api/tickets/:id` | Talk to staff, resolve, mark urgent |
+| DELETE | `/api/tickets/:id` | Delete a chat |
 
 ---
 
-## 9. Planned API Endpoints (CA2)
+## 11. Team Contribution
 
-| Method | Path | Purpose | Expected data |
-|---|---|---|---|
-| GET | `/api/items` | Get all inventory items | Returns array of items |
-| POST | `/api/items` | Add a new item | `{ sku, name, zoneId, quantity, minThreshold }` |
-| PUT | `/api/items/:id` | Update an item | Updated item fields |
-| DELETE | `/api/items/:id` | Delete an item | – |
-| GET | `/api/zones` | Get zones and capacity | Returns array of zones |
-| GET | `/api/movements` | Get all stock movements | Optional `?type=IN` or `?type=OUT` |
-| POST | `/api/movements` | Log a Stock-In or Stock-Out (also updates item quantity) | `{ itemId, type, quantity, party }` |
-| GET | `/api/alerts` | Get low-stock alerts | Returns array of alerts |
-| GET | `/api/tickets` | Get support tickets | Optional `?status=Human Needed` |
-| POST | `/api/tickets` | Start a new chat | `{ customerId }` |
-| POST | `/api/tickets/:id/messages` | Send a message | `{ sender, text }` |
-| PATCH | `/api/tickets/:id` | Escalate or resolve a ticket | `{ status }` |
-| POST | `/api/auth/register` | Register a user | `{ name, email, password, role }` |
-| POST | `/api/auth/login` | Log in | `{ email, password }` |
-
-In CA2, the low-stock alert will call a real **n8n webhook** when an item's quantity drops below its minimum.
-
----
-
-## 10. Teamwork Distribution
-
-| Member | Ownership |
+| Member | Responsible for |
 |---|---|
-| [Name 1] | InventoryPage – InventoryFilters, InventoryTable, InventoryRow, StockBadge, AddItemForm |
-| [Name 2] | MovementTimelinePage – LogMovementForm, TimelineFilter, MovementTimeline, MovementItem, TypeBadge, AutomationLog |
-| [Name 3] | SupportChatPage – ViewToggle, CustomerChat, ChatMessage, QuickReplyButtons, StaffQueue, TicketCard |
-| [Name] | Shared setup – `index.js`, `App.jsx`, `Navbar`, `data.js`, README |
-| [Name] | DashboardPage – SummaryCards, ZoneMap, ZoneCard, LowStockList, RecentMovements |
+| **June** | Storage Plans and Booking, Setup (register, simulated payment, Excel import), Inventory page, Storage Map, README and `index.js` |
+| **Jolin** | Dashboard, Stock In / Stock Out, Stock Movement and Stock History, Delivery tracking |
+| **May** | NaviBot (customer chat, staff handover, Staff Inbox), Check stock, Plan a visit, Opening hours and Location pages, Login and navigation |
 
-### Git workflow
-
-Shared files (`index.js`, `App.jsx`, `data.js`, README) were pushed to `main`. Each member developed their page on their own branch and merged it into `main` through a pull request.
+All three members worked together on testing, debugging and improving the app before submission.
 
 ---
 
-## 11. Individual Contribution Evidence
+## 12. Individual Evidence
 
-### [Name 1]
-- **Contribution:** [What you built]
-- **Code explanation video:** [Link]
-- **Improvement made:** [What you changed after feedback/testing and why]
-- **Commits / files:** [e.g. `src/components/InventoryTable.jsx`, commit link]
-
-### [Name 2]
-- **Contribution:**
-- **Code explanation video:**
-- **Improvement made:**
+### June
+- **What I built:**
+- **Video link:**
+- **Improvement made after feedback / testing:**
 - **Commits / files:**
 
-### [Name 3]
-- **Contribution:**
-- **Code explanation video:**
-- **Improvement made:**
+### Jolin
+- **What I built:**
+- **Video link:**
+- **Improvement made after feedback / testing:**
+- **Commits / files:**
+
+### May
+- **What I built:**
+- **Video link:**
+- **Improvement made after feedback / testing:**
 - **Commits / files:**
 
 ### GitHub Insights
 
-[Insert screenshot of GitHub Insights → Contributors]
+_(Insert a screenshot of GitHub → Insights → Contributors here.)_
 
 ---
 
-## 12. Screenshots
+## 13. Screenshots
 
-[Add screenshots of each page here]
+_(Add screenshots of the main pages here.)_
 
 ---
 
-## 13. AI Use Acknowledgement
+## 14. AI Use Acknowledgement
 
-[State which parts used AI assistance, e.g. "AI was used to help plan the README structure and brainstorm component layout. All code was written, tested and understood by the team."]
+_(State which parts used AI assistance, for example: "AI was used to help plan the README structure and explain React concepts. All code was reviewed, tested and understood by the team.")_
