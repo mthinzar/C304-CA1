@@ -1,0 +1,954 @@
+/* =========================================================
+   NaviBot styles
+   Colours: black #111111 + teal #0F766E on a light background.
+   Every class starts with "navibot-" (or sits inside
+   .navibot-container), so it will not change teammates' pages.
+   ========================================================= */
+
+/* ---------- Page background + container ---------- */
+/* soft teal glow behind the whole NaviBot page */
+.navibot-page {
+  min-height: 100vh;
+  padding: 20px 16px 100px;
+  background:
+    radial-gradient(circle at 10% 10%, #d5efeb 0, transparent 40%),
+    radial-gradient(circle at 90% 90%, #e3f2f0 0, transparent 40%),
+    #f5f7f7;
+}
+
+.navibot-container {
+  max-width: 720px;
+  margin: 0 auto;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #111111;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.navibot-container * {
+  box-sizing: border-box;
+}
+
+.navibot-container p {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+/* ---------- Big greeting at the top ---------- */
+.navibot-hero {
+  margin: 10px 0 28px;
+  text-align: center;
+}
+
+.navibot-hero h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.navibot-hero-name {
+  color: #0f766e;
+}
+
+.navibot-hero p {
+  margin: 0;
+  font-size: 16px;
+  color: #64748b;
+}
+
+/* ---------- Big "Ask NaviBot anything" box ---------- */
+.navibot-ask-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.navibot-ask-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  font-family: inherit;
+  color: #111111;
+}
+
+.navibot-ask-box button {
+  padding: 11px 20px;
+  background-color: #111111;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navibot-ask-box button:hover {
+  background-color: #0f766e;
+}
+
+/* Chat shown on the home page after asking (instead of the big ask box) */
+.navibot-page-chat .navibot-chat {
+  margin-top: 0;
+  background-color: #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.navibot-page-chat .navibot-conversation {
+  max-height: 380px;
+}
+
+/* "Prefer a person? Talk to staff" link under the ask box */
+.navibot-talk-link {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.navibot-talk-link button {
+  padding: 0;
+  background: none;
+  border: none;
+  color: #0f766e;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navibot-talk-link button:hover {
+  text-decoration: underline;
+}
+
+/* "Here's how I can help" */
+.navibot-section-title {
+  margin: 36px 0 12px;
+  font-size: 22px;
+  color: #111111;
+}
+
+/* ---------- Options list (one row each, "View" on the right) ---------- */
+.navibot-options {
+  margin-bottom: 20px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.navibot-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 18px;
+  background-color: #ffffff;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* no line under the last row */
+.navibot-option:last-child {
+  border-bottom: none;
+}
+
+.navibot-option:hover {
+  background-color: #f8fafc;
+}
+
+.navibot-option.active {
+  background-color: #e6f4f2;
+}
+
+.navibot-option-title {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #111111;
+}
+
+.navibot-option-desc {
+  display: block;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.navibot-option-view {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f766e;
+  white-space: nowrap;
+}
+
+/* ---------- Chat bubbles ---------- */
+.navibot-container .user-message,
+.navibot-container .bot-message {
+  width: fit-content;
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.navibot-container .user-message {
+  margin: 8px 0 8px auto;
+  background-color: #0f766e;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.navibot-container .bot-message {
+  margin: 8px auto 8px 0;
+  background-color: #ffffff;
+  color: #111111;
+  border: 1px solid #e2e8f0;
+  border-bottom-left-radius: 4px;
+}
+
+.navibot-container .user-message p,
+.navibot-container .bot-message p {
+  margin: 0;
+}
+
+/* ---------- Panels (stock, location, visit form, hours) ---------- */
+.navibot-panel {
+  margin-top: 16px;
+  padding: 20px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.navibot-panel h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.navibot-panel h4 {
+  margin: 0 0 8px;
+}
+
+.navibot-muted {
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* ---------- Buttons ---------- */
+.navibot-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.navibot-btn,
+.navibot-btn-outline {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.navibot-btn {
+  background-color: #0f766e;
+  color: #ffffff;
+  border: 1px solid #0f766e;
+}
+
+.navibot-btn:hover {
+  background-color: #115e59;
+}
+
+.navibot-btn-outline {
+  background-color: #ffffff;
+  color: #0f766e;
+  border: 1px solid #99d5cd;
+}
+
+.navibot-btn-outline:hover {
+  background-color: #e6f4f2;
+}
+
+.navibot-back-button {
+  display: block;
+  margin: 18px auto 0;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.navibot-back-button:hover {
+  background-color: #f1f5f9;
+}
+
+/* ---------- Form inputs ---------- */
+.navibot-stock-form {
+  margin-top: 14px;
+}
+
+.navibot-stock-form input,
+.navibot-visit-form input,
+.navibot-visit-form select {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.navibot-visit-form {
+  max-width: 420px;
+}
+
+.navibot-visit-form label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.navibot-stock-form input:focus,
+.navibot-visit-form input:focus,
+.navibot-visit-form select:focus {
+  outline: none;
+  border-color: #0f766e;
+}
+
+/* ---------- Messages ---------- */
+.navibot-error {
+  color: #dc2626;
+  font-size: 14px;
+}
+
+.navibot-confirmation {
+  margin-top: 16px;
+  padding: 15px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+}
+
+.navibot-info-box {
+  margin-top: 15px;
+  padding: 14px;
+  background-color: #f8fafc;
+  border-radius: 10px;
+}
+
+/* ---------- Stock results table ---------- */
+.navibot-table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.navibot-table th,
+.navibot-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.navibot-table th {
+  background-color: #f8fafc;
+  color: #475569;
+}
+
+.navibot-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.navibot-badge.in {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.navibot-badge.low {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.navibot-badge.out {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ---------- Opening hours ---------- */
+.navibot-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navibot-status.open {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.navibot-status.closed {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.navibot-hours {
+  margin: 12px 0;
+}
+
+.navibot-hours-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* ---------- Chat box ---------- */
+.navibot-chat {
+  margin-top: 26px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.navibot-chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.navibot-chat-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.navibot-chat-header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.navibot-chat-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.navibot-chat-actions button {
+  padding: 7px 12px;
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.navibot-chat-actions button:hover {
+  background-color: #1f2937;
+}
+
+.navibot-conversation {
+  display: flex;
+  flex-direction: column-reverse; /* messages are reversed in NaviBot.js, so the newest sits at the bottom and stays in view */
+  min-height: 200px;
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 16px;
+  background-color: #f8fafc;
+}
+
+.navibot-empty {
+  margin: auto;
+  color: #94a3b8;
+}
+
+/* ---------- Suggested questions ---------- */
+.navibot-suggestions {
+  padding: 12px 16px 4px;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.navibot-suggestions h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.navibot-suggestions button {
+  margin: 0 6px 8px 0;
+  padding: 7px 12px;
+  background-color: #e6f4f2;
+  color: #0f766e;
+  border: 1px solid #99d5cd;
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.navibot-suggestions button:hover {
+  background-color: #ccebe6;
+}
+
+/* ---------- Message input ---------- */
+.navibot-input-row {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  background-color: #ffffff;
+}
+
+.navibot-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.navibot-input-row input:focus {
+  outline: none;
+  border-color: #0f766e;
+}
+
+.navibot-input-row button {
+  padding: 10px 20px;
+  background-color: #0f766e;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.navibot-input-row button:hover {
+  background-color: #115e59;
+}
+
+/* ---------- Small screens (phones) ---------- */
+@media (max-width: 600px) {
+
+  .navibot-hero h1 {
+    font-size: 28px;
+  }
+
+  .navibot-chat-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   STAFF SIDE
+   ========================================================= */
+
+/* ---------- Top menu (Customer view / Staff login / Staff inbox) ---------- */
+.navibot-topbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.navibot-tab {
+  padding: 7px 12px;
+  background-color: transparent;
+  color: #475569;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navibot-tab:hover {
+  background-color: #f1f5f9;
+}
+
+.navibot-tab.active {
+  background-color: #e6f4f2;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.navibot-count {
+  margin-left: 4px;
+  padding: 1px 7px;
+  background-color: #0f766e;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+/* ---------- Staff chat bubble ---------- */
+.navibot-container .staff-message {
+  width: fit-content;
+  max-width: 75%;
+  margin: 8px auto 8px 0;
+  padding: 10px 14px;
+  background-color: #dcfce7;
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+}
+
+.navibot-container .staff-message p {
+  margin: 0;
+}
+
+.navibot-sender {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #166534;
+}
+
+/* ---------- "Talk to staff" name form + notes ---------- */
+.navibot-name-form {
+  padding: 12px 16px;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.navibot-name-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.navibot-name-row {
+  display: flex;
+  gap: 8px;
+}
+
+.navibot-name-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-family: inherit;
+}
+
+.navibot-chat-note {
+  margin: 0;
+  padding: 14px 16px;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- Red delete button ---------- */
+.navibot-btn-danger {
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #b91c1c;
+  border: 1px solid #f3c4c4;
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navibot-btn-danger:hover {
+  background-color: #fdecec;
+}
+
+/* ---------- Staff inbox: list on the left, chat on the right ---------- */
+.navibot-inbox {
+  display: flex;
+  background-color: #ffffff;
+  min-height: 480px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.navibot-inbox-list {
+  width: 250px;
+  padding: 14px;
+  background-color: #f8fafc;
+  border-right: 1px solid #e2e8f0;
+}
+
+.navibot-inbox-group {
+  margin-bottom: 18px;
+}
+
+.navibot-inbox-group h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.navibot-inbox-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navibot-inbox-item span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navibot-inbox-item.active {
+  border: 2px solid #0f766e;
+  background-color: #e6f4f2;
+}
+
+.navibot-inbox-chat {
+  flex: 1;
+  min-width: 0;
+}
+
+.navibot-inbox-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: #64748b;
+}
+
+.navibot-inbox-empty h3 {
+  color: #111111;
+}
+
+.navibot-inbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.navibot-inbox-head h3 {
+  margin: 0 0 6px;
+}
+
+.navibot-inbox-head .navibot-buttons {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .navibot-inbox {
+    flex-direction: column;
+  }
+
+  .navibot-inbox-list {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .navibot-inbox-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   CORNER WIDGET ("Ask NaviBot" pop-up, bottom-right)
+   position: fixed keeps it in the corner even when you scroll
+   ========================================================= */
+.navibot-widget-button {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  padding: 13px 20px;
+  background-color: #111111;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.navibot-widget-button:hover {
+  background-color: #0f766e;
+}
+
+.navibot-widget-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  z-index: 1000;
+  width: 370px;
+  max-width: calc(100vw - 32px);
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* make the chat smaller inside the pop-up */
+.navibot-widget-panel .navibot-chat {
+  margin-top: 0;
+}
+
+.navibot-widget-panel .navibot-chat-header {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 14px;
+}
+
+.navibot-widget-panel .navibot-chat-actions button {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.navibot-widget-panel .navibot-conversation {
+  min-height: 160px;
+  max-height: 260px;
+  padding: 12px;
+}
+
+.navibot-widget-panel .navibot-suggestions button {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.navibot-widget-panel .navibot-name-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .navibot-widget-button {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .navibot-widget-panel {
+    right: 16px;
+    bottom: 72px;
+  }
+}
+
+/* =========================================================
+   URGENT (staff inbox)
+   ========================================================= */
+/* small red label next to the customer name in the list */
+.navibot-inbox-item strong .navibot-badge {
+  display: inline-block;
+  margin: 0 0 0 6px;
+  padding: 1px 7px;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+/* chat header: name + labels on the left, buttons move to a new line if there is no space */
+.navibot-inbox-head {
+  flex-wrap: wrap;
+}
+
+.navibot-inbox-head h3 {
+  white-space: nowrap;
+}
+
+.navibot-btn-urgent {
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #b91c1c;
+  border: 1px solid #f3c4c4;
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navibot-btn-urgent:hover {
+  background-color: #fdecec;
+}
+
+/* already urgent: solid red button ("Remove urgent") */
+.navibot-btn-urgent.active {
+  background-color: #b91c1c;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+.navibot-btn-urgent.active:hover {
+  background-color: #991b1b;
+}
+
+/* "Are you sure?" box before deleting a chat (Staff inbox) */
+.navibot-confirm-delete {
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  background-color: #fdecec;
+  border: 1px solid #f3c4c4;
+  border-radius: 10px;
+}
+
+.navibot-confirm-delete p {
+  margin: 0;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.navibot-confirm-delete .navibot-buttons {
+  margin-top: 10px;
+}
+
+/* Floating SmartStore support */
+.navibot-floating .navibot-widget-button { background:#0f766e; }
+.navibot-floating .navibot-widget-panel { width:420px; max-height:calc(100vh - 110px); overflow-y:auto; padding:12px; }
+.navibot-floating-tools { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0; }
+.navibot-floating-tools button { font-size:12px; }
+.navibot-floating .navibot-inbox { min-width:0; }

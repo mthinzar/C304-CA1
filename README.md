@@ -77,12 +77,12 @@ Customers, staff and drivers can use it from any device with a browser, without 
 | Page | What it does | Who can use it |
 |---|---|---|
 | **Home** | Introduction to SmartStore and its services | Everyone |
-| **Storage Plans** | Small ($100), Medium ($200) and Large ($350) per month. Each plan has 3 units, and a plan is disabled when fully booked. | Guests |
+| **Storage Plans** | Small ($100, up to 4 products), Medium ($200, up to 8) and Large ($350, up to 12) per month. Each plan has 3 units, and a plan is disabled when fully booked. | Guests |
 | **Setup** (3 steps) | 1. Register a company account → 2. Simulated payment → 3. Import inventory from an **Excel (.xlsx)** file | New customers |
 | **Login** | Email and password login with an error message | Everyone |
 | **Dashboard** | Summary cards (products, total units, low / out of stock, active deliveries), "Most collected products" bar chart, quick actions, stock alerts | Logged-in users |
-| **Booking** | Customers book a plan with simulated payment. Staff can cancel bookings. | Customer, Staff, Admin |
-| **Inventory** | Search, **add, edit and remove** products, with stock status (In stock / Low stock / Out of stock) | Customer, Staff, Admin |
+| **Booking** | Customers book another plan (simulated payment) to get more space. Staff can cancel bookings. | Customer, Staff, Admin |
+| **Inventory** | Search, **add, edit and remove** products, with stock status (In stock / Low stock / Out of stock). New products are **placed on a free shelf automatically**. Customers see how much of their plan they've used (e.g. "6 of 12 products"). **Download Excel** exports the current inventory. | Customer, Staff, Admin |
 | **Storage Map** | Interactive warehouse floor plan with Zones A–C and their racks. Search highlights racks, zoom in and out, click a rack to see its products. Staff can **move a product** to another zone, rack or shelf. | Customer, Staff, Admin |
 | **Stock In / Stock Out** | Scan or enter a product ID, quantity and who received / collected it. Stock updates and a timestamped record is saved. | Staff, Admin |
 | **Stock Movement** | Customers request a goods collection (quantity, collection time, collector). Requests within 24 hours are marked **Urgent**. | Customer, Staff, Admin |
@@ -139,7 +139,7 @@ Login → Dashboard → Deliveries (update status)
 
 | Data | Create | Read | Update | Delete |
 |---|---|---|---|---|
-| Products | Add product, Excel import | Inventory, Storage Map | Edit product, move location, stock in / out | Remove product |
+| Products | Add product, Excel import | Inventory, Storage Map, Excel download | Edit product, move location, stock in / out | Remove product |
 | Bookings | Book a plan | Booking page | Cancel booking | – |
 | Collection requests | Request form, NaviBot chat | Stock Movement, History | – | – |
 | Deliveries | – | Deliveries page | Update status | – |
@@ -153,12 +153,14 @@ Login → Dashboard → Deliveries (update status)
 src/
 ├── index.js              Starts the app
 ├── App.js                Main state (user, items, history, deliveries, bookings), roles and page switching
-├── Pages.js              Inventory, Booking, StorageMap, Movement (Stock In / Out / History), Deliveries
+├── Pages.js              Inventory (+ ProductForm, ProductRow), Booking, StorageMap (+ MapRack, ProductDetails),
+│                         Movement (Stock In / Out / History), Deliveries
+├── Setup.js              Register → Payment → Excel import
 ├── Dashboard.js          Dashboard summary, chart and stock alerts
 ├── Login.js              Login form
-├── Setup.js              Register → Payment → Excel import
 ├── StockMovement.js      Customer collection requests
 ├── smartData.js          Mock data: inventory, companies, plans, deliveries, history
+├── storageRules.js       Warehouse rules: zones, racks, shelves, shelf capacity, plan limits, finding a free shelf
 ├── naviData.js           NaviBot data: replies, opening hours, staff accounts, sample chats
 ├── SmartStore.css        Main styles
 └── components/NaviBot/
@@ -183,7 +185,11 @@ App
 │   ├── Dashboard
 │   ├── Booking
 │   ├── Inventory
+│   │   ├── ProductForm
+│   │   └── ProductRow × n
 │   ├── StorageMap
+│   │   ├── MapRack × 9
+│   │   └── ProductDetails
 │   ├── StockMovement
 │   ├── Movement (Stock In / Stock Out / Stock History)
 │   ├── Deliveries
@@ -213,13 +219,15 @@ All data is fictional and stored in `smartData.js` and `naviData.js`. `App.js` l
 | `initialHistory` | `productId`, `type` (In / Out / Collection request), `quantity`, `before`, `after`, `time`, `collector`, `status`, `priority` |
 | `initialTickets` (NaviBot) | `customerName`, `status` (Bot / Waiting / Resolved), `urgent`, `messages` |
 
-**Storage layout:** Zone A (Food & packaging), Zone B (Hardware & tools), Zone C (Furniture & home). Each zone has Racks 1–3, and each rack has Shelves 1–2.
+**Storage layout:** Zone A (Food & packaging), Zone B (Hardware & tools), Zone C (Furniture & home). Each zone has Racks 1–3, each rack has Shelves 1–2, and each shelf holds up to **2 products**, so each zone holds 12 products and the warehouse holds 36. These rules are kept in `storageRules.js`.
+
+**Plan limits:** a company's storage plan decides how many different products it can store: Small = 4, Medium = 8, Large = 12. Booking more plans adds them together (e.g. Large + Small = 16). The limit counts products, not stock units.
 
 **Low stock rule:** a product is **Low stock** at 20 units or fewer, and **Out of stock** at 0.
 
 ### Excel import templates
 
-The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hardware.xlsx`, `HomeCraft_Furniture.xlsx`) to test the Setup page. The import reads the `id`, `name`, `category` and `quantity` columns. Storage locations are assigned automatically. When testing, register with a **new** company name and email, because existing ones are rejected.
+The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hardware.xlsx`, `HomeCraft_Furniture.xlsx`) to test the Setup page. The import reads the `id`, `name`, `category` and `quantity` columns. Each product is then **automatically placed on a free shelf** in the zone for its category (e.g. Furniture → Zone C). If that zone is full, the product is marked **Unassigned**, and staff can place it later with **"Find a free shelf"** on the Storage Map. When testing, register with a **new** company name and email, because existing ones are rejected.
 
 ---
 
@@ -270,7 +278,7 @@ The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hard
 
 | Member | Responsible for |
 |---|---|
-| **June** | Storage Plans and Booking, Setup (register, simulated payment, Excel import), Inventory page, Storage Map, README and `index.js` |
+| **June** | Storage Plans and Booking, Setup (register, simulated payment, Excel import), Inventory page, Storage Map, warehouse rules (`storageRules.js`), README and `index.js` |
 | **Jolin** | Dashboard, Stock In / Stock Out, Stock Movement and Stock History, Delivery tracking |
 | **May** | NaviBot (customer chat, staff handover, Staff Inbox), Check stock, Plan a visit, Opening hours and Location pages, Login and navigation |
 
