@@ -1,70 +1,84 @@
-// NaviBot main component: keeps all the shared state (chats, staff login, which page is open).
+// NaviBot main component: keeps all the shared state (chats, which view is open).
 import { useState } from "react";
 import { intents, initialTickets } from "../../naviData";
-import { ChatMessage, getReply, MessageInput } from "./ChatParts";
-import { ChatBox, CornerWidget } from "./ChatBox";
-import { StockInformation, WarehouseLocation, VisitPlanner, OpeningHours } from "./InfoPanels";
-import { StaffLogin, StaffInbox } from "./Staff";
+import { getReply } from "./ChatParts";
+import { ChatBox } from "./ChatBox";
+import { StaffInbox } from "./Staff";
 import "./NaviBot.css";
 // ---------------------------------------------------------------
 // NaviBot: the main component.
 // It keeps ALL the chats (tickets) in state, so the customer's chat
 // and the Staff Inbox share the same data (lifting state up).
+//
+// It shows in two ways:
+// - the "Ask NaviBot" pop-up in the corner (every page)
+// - a full page, when "NaviBot" is chosen in the left menu (fullPage = true)
+// It is ONE component, so both ways show the same chats.
 // ---------------------------------------------------------------
-function NaviBot({ stockItems, role, onRequest, onNavigate }) {
-    const [selectedOption, setSelectedOption] = useState("");
-    const [view, setView] = useState("customer"); // "customer" | "login" | "inbox"
-    const [staffUser, setStaffUser] = useState(null); // null = not logged in
+function NaviBot({ role, company, fullPage, onRequest, onNavigate, onOpenPage }) {
+    const [popupView, setPopupView] = useState("customer"); // pop-up tab: "customer" | "inbox"
+    const [pageView, setPageView] = useState("inbox"); // full page tab (staff): "customer" | "inbox"
     const [tickets, setTickets] = useState(initialTickets);
-    const [myTicketId, setMyTicketId] = useState(1); // the customer's current chat
+    // Each customer company has its own current chat: { "Guest": 1, "FreshMart SG": 5, ... }
+    // so a different customer logging in does not see the last customer's chat.
+    const [myTicketIds, setMyTicketIds] = useState({ Guest: 1 });
     const [widgetOpen, setWidgetOpen] = useState(false); // is the corner pop-up open?
-    const [askName, setAskName] = useState(false); // open the pop-up on the "Talk to staff" form?
-    const [pageChatOpen, setPageChatOpen] = useState(false); // is the chat showing on the home page?
-    const [pageAskName, setPageAskName] = useState(false); // open the page chat on the "Talk to staff" form?
-    // the intent object the customer clicked (empty array if none)
-    const selectedIntent = intents.filter((item) => item.id === selectedOption);
-    // the customer's current chat
-    const myTicket = tickets.filter((t) => t.id === myTicketId)[0];
-    // number of chats waiting for staff (shown on the Staff inbox button)
+
+    const isStaff = role === "Staff" || role === "Admin";
+    // Who is chatting: a logged-in customer uses their company name.
+    // Staff, Admin and Driver each get their own chat too ("Staff", "Admin", "Driver"),
+    // so they never open or replace a guest's chat. Not logged in = "Guest".
+    const owner = role === "Customer" ? company : role;
+    // Staff are already logged in to SmartStore, so the inbox uses that login (no second login)
+    const staffUser = { name: role };
+
+    // The current chat of this customer (a new empty chat if they don't have one yet)
+    const savedId = myTicketIds[owner];
+    const found = tickets.filter((t) => t.id === savedId);
+    const myTicketId = found.length > 0 ? savedId : 0; // 0 = no chat yet
+    const myTicket = found.length > 0
+        ? found[0]
+        : { id: 0, customerName: owner, status: "Bot", urgent: false, messages: [] };
+
+    // number of chats waiting for staff (shown on the Support inbox button)
     const waitingCount = tickets.filter((t) => t.status === "Waiting").length;
-    function handleOptionClick(id) {
-        setSelectedOption(id);
+
+    // new id = biggest id so far + 1 (L9 .reduce)
+    function getNewId() {
+        return tickets.reduce((max, t) => (t.id > max ? t.id : max), 0) + 1;
     }
-    function handleBack() {
-        setSelectedOption("");
+
+    // Make sure this customer has a chat in the list, and return its id
+    function getOrCreateMyTicket() {
+        if (myTicketId !== 0) {
+            return myTicketId;
+        }
+        const newId = getNewId();
+        setTickets((prev) => [...prev, { id: newId, customerName: owner, status: "Bot", urgent: false, messages: [] }]);
+        setMyTicketIds((prev) => ({ ...prev, [owner]: newId }));
+        return newId;
     }
+
     // ---------- Corner pop-up ----------
     function handleOpenWidget() {
-        setAskName(false);
         setWidgetOpen(true);
     }
     function handleCloseWidget() {
         setWidgetOpen(false);
-        setAskName(false);
     }
-    // Big ask box on the home screen: send the question, then show the chat
-    // right there on the page (under the greeting), not in the corner
-    function handleHomeAsk(text) {
-        handleCustomerSend(text);
-        setPageAskName(false);
-        setPageChatOpen(true);
+    // "Open full page" in the pop-up: close it and go to the NaviBot page
+    function handleOpenFullPage() {
+        setWidgetOpen(false);
+        onOpenPage();
     }
-    // "Prefer a person? Talk to staff" link: show the page chat on the name form
-    function handleTalkLink() {
-        setPageAskName(true);
-        setPageChatOpen(true);
-    }
-    // "Close" on the page chat: go back to the big ask box (the messages are kept)
-    function handleClosePageChat() {
-        setPageChatOpen(false);
-        setPageAskName(false);
-    }
+
     // ---------- CREATE: add messages to a chat ----------
     // The customer sends a message. NaviBot only replies while status is "Bot".
     function handleCustomerSend(text) {
         const requestReply = myTicket.status === "Bot" && onRequest ? onRequest(text) : "";
+        const ticketId = getOrCreateMyTicket();
         setTickets((prev) => prev.map((t) => {
-            if (t.id !== myTicketId) {
+            if (t.id !== ticketId) {
                 return t;
             }
             const userMessage = { id: t.messages.length + 1, sender: "user", text: text };
@@ -92,19 +106,19 @@ function NaviBot({ stockItems, role, onRequest, onNavigate }) {
     }
     // ---------- CREATE: start a new chat for the customer ----------
     function handleNewChat() {
-        // new id = biggest id so far + 1 (L9 .reduce)
-        const newId = tickets.reduce((max, t) => (t.id > max ? t.id : max), 0) + 1;
-        const newTicket = { id: newId, customerName: "Guest", status: "Bot", urgent: false, messages: [] };
+        const newId = getNewId();
+        const newTicket = { id: newId, customerName: owner, status: "Bot", urgent: false, messages: [] };
         // keep the old chat only if staff need it (Waiting / Resolved)
         setTickets((prev) => [
             ...prev.filter((t) => !(t.id === myTicketId && t.status === "Bot")),
             newTicket
         ]);
-        setMyTicketId(newId);
+        setMyTicketIds((prev) => ({ ...prev, [owner]: newId }));
     }
     // ---------- UPDATE: customer asks for staff ----------
     function handleTalkToStaff(name) {
-        setTickets((prev) => prev.map((t) => t.id === myTicketId
+        const ticketId = getOrCreateMyTicket();
+        setTickets((prev) => prev.map((t) => t.id === ticketId
             ? {
                 ...t,
                 customerName: name,
@@ -127,39 +141,56 @@ function NaviBot({ stockItems, role, onRequest, onNavigate }) {
         setTickets((prev) => prev.map((t) => (t.id === ticketId ? { ...t, urgent: !t.urgent } : t)));
     }
     // ---------- DELETE: staff remove a chat ----------
+    // (if a customer was using it, they simply get a new empty chat next time)
     function handleDelete(ticketId) {
-        if (ticketId === myTicketId) {
-            // the customer is still using this chat, so give them a fresh one
-            handleNewChat();
-        }
         setTickets((prev) => prev.filter((t) => t.id !== ticketId));
     }
-    function handleLogin(user) {
-        setStaffUser(user);
-        setView("inbox");
-    }
-    function handleLogout() {
-        setStaffUser(null);
-        setView("customer");
-    }
-    return (<div className="navibot-container navibot-floating">
-      <button className="navibot-widget-button" aria-expanded={widgetOpen} onClick={widgetOpen ? handleCloseWidget : handleOpenWidget}>
-        {widgetOpen ? "× Close" : "💬 Ask NaviBot"}
-      </button>
-      {widgetOpen && <div className="navibot-widget-panel">
-        {(role === "Staff" || role === "Admin") && <div className="navibot-topbar">
-          <button className="navibot-tab" onClick={() => setView("customer")}>Chat</button>
-          <button className="navibot-tab" onClick={() => setView(staffUser ? "inbox" : "login")}>Support inbox ({waitingCount})</button>
-          {staffUser && <button className="navibot-tab" onClick={handleLogout}>Support logout</button>}
-        </div>}
-        {(view === "customer" || (role !== "Staff" && role !== "Admin")) && <>
-          <ChatBox ticket={myTicket} onSend={handleCustomerSend} onTalkToStaff={handleTalkToStaff} onNewChat={handleNewChat} onClose={handleCloseWidget} askNameFirst={false}/>
+
+    // ---------- Parts used by both the pop-up and the full page ----------
+    // A logged-in customer is not asked for their name again: their company name is used.
+    const knownName = role === "Customer" ? company : "";
+
+    function renderChat(onClose) {
+        return (<>
+          <ChatBox ticket={myTicket} knownName={knownName} onSend={handleCustomerSend} onTalkToStaff={handleTalkToStaff} onNewChat={handleNewChat} onClose={onClose}/>
           <div className="navibot-floating-tools">
             {intents.map(item => <button className="navibot-btn-outline" key={item.id} onClick={() => { handleCloseWidget(); onNavigate(item.id); }}>{item.label}</button>)}
           </div>
-        </>}
-        {(role === "Staff" || role === "Admin") && view === "login" && !staffUser && <StaffLogin onLogin={handleLogin}/>}
-        {(role === "Staff" || role === "Admin") && view === "inbox" && staffUser && <StaffInbox tickets={tickets} staffUser={staffUser} onReply={handleStaffReply} onResolve={handleResolve} onDelete={handleDelete} onToggleUrgent={handleToggleUrgent}/>}
+        </>);
+    }
+
+    function renderInbox() {
+        return <StaffInbox tickets={tickets} staffUser={staffUser} onReply={handleStaffReply} onResolve={handleResolve} onDelete={handleDelete} onToggleUrgent={handleToggleUrgent}/>;
+    }
+
+    // ---------- FULL PAGE (left menu → NaviBot) ----------
+    if (fullPage) {
+        return (<div className="navibot-container navibot-page">
+          <div className="smart-heading">
+            <h2>{isStaff ? "NaviBot support" : "NaviBot chat"}</h2>
+            <p>{isStaff ? "Reply to customers who asked for staff." : "Ask NaviBot a question, or talk to our staff."}</p>
+          </div>
+          {isStaff && <div className="navibot-topbar">
+            <button className={pageView === "inbox" ? "navibot-tab active" : "navibot-tab"} onClick={() => setPageView("inbox")}>Support inbox ({waitingCount})</button>
+            <button className={pageView === "customer" ? "navibot-tab active" : "navibot-tab"} onClick={() => setPageView("customer")}>Chat</button>
+          </div>}
+          {isStaff && pageView === "inbox" ? renderInbox() : renderChat(null)}
+        </div>);
+    }
+
+    // ---------- CORNER POP-UP (every other page) ----------
+    const showInbox = isStaff && popupView === "inbox";
+    return (<div className="navibot-container navibot-floating">
+      <button className="navibot-widget-button" onClick={widgetOpen ? handleCloseWidget : handleOpenWidget}>
+        {widgetOpen ? "× Close" : "💬 Ask NaviBot"}
+      </button>
+      {widgetOpen && <div className={showInbox ? "navibot-widget-panel wide" : "navibot-widget-panel"}>
+        {isStaff && <div className="navibot-topbar">
+          <button className={popupView === "customer" ? "navibot-tab active" : "navibot-tab"} onClick={() => setPopupView("customer")}>Chat</button>
+          <button className={popupView === "inbox" ? "navibot-tab active" : "navibot-tab"} onClick={() => setPopupView("inbox")}>Support inbox ({waitingCount})</button>
+          <button className="navibot-tab" onClick={handleOpenFullPage}>Open full page</button>
+        </div>}
+        {showInbox ? renderInbox() : renderChat(handleCloseWidget)}
       </div>}
     </div>);
 }

@@ -107,11 +107,7 @@ export const warehouseMapLink = "https://www.google.com/maps/dir/?api=1&destinat
 // ---------------------------------------------------------------
 // STAFF SIDE
 // ---------------------------------------------------------------
-// Demo staff accounts (simulated login for CA1 – a real login with a database comes in CA2)
-export const staffAccounts = [
-    { email: "may@smartstore.sg", password: "demo1234", name: "May" },
-    { email: "meiling@smartstore.sg", password: "demo1234", name: "Mei Ling" }
-];
+
 // Each chat is one "ticket".
 // status: "Bot" (only talking to NaviBot) → "Waiting" (asked for staff) → "Resolved"
 // urgent: true = staff marked it as high priority, so it shows at the top of the inbox

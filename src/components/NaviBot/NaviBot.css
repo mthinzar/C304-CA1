@@ -952,3 +952,65 @@
 .navibot-floating-tools { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0; }
 .navibot-floating-tools button { font-size:12px; }
 .navibot-floating .navibot-inbox { min-width:0; }
+
+/* =========================================================
+   NAVIBOT FULL PAGE (left menu → NaviBot)
+   Takes the place of the main content area, so staff get a big inbox.
+   ========================================================= */
+.smart-layout > .navibot-page {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 36px;
+}
+
+.navibot-page .smart-heading h2 {
+  font-size: 30px;
+  margin: 0 0 6px;
+}
+
+.navibot-page .navibot-topbar {
+  justify-content: flex-start;
+  margin: 16px 0;
+}
+
+/* big inbox: taller list and chat, messages fill the space */
+.navibot-page .navibot-inbox {
+  min-height: calc(100vh - 300px);
+}
+
+.navibot-page .navibot-inbox-list {
+  width: 300px;
+}
+
+.navibot-page .navibot-inbox .navibot-conversation {
+  min-height: 320px;
+  max-height: calc(100vh - 460px);
+}
+
+.navibot-page .navibot-chat .navibot-conversation {
+  min-height: 320px;
+  max-height: calc(100vh - 420px);
+}
+
+/* the corner pop-up takes no space in the page layout */
+.smart-layout > .navibot-floating {
+  flex: 0 0 0;
+  margin: 0;
+}
+
+/* pop-up is wider when staff open the Support inbox in it */
+.navibot-floating .navibot-widget-panel.wide {
+  width: min(900px, calc(100vw - 48px));
+}
+
+.navibot-floating .navibot-widget-panel.wide .navibot-inbox {
+  min-height: 420px;
+}
+
+@media (max-width: 900px) {
+  .smart-layout > .navibot-page {
+    padding: 20px 16px;
+  }
+}

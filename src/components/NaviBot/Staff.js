@@ -1,49 +1,6 @@
-// Staff side: the login form and the Staff Inbox.
+// Staff side: the Staff Inbox (staff use their SmartStore login, so there is no second login).
 import { useState } from "react";
-import { staffAccounts } from "../../naviData";
-import { ChatMessage, Panel, MessageInput } from "./ChatParts";
-// ---------------------------------------------------------------
-// StaffLogin: simulated login (CA1)
-// L10 one object in state + ...prev, L9 .filter() to find the account
-// ---------------------------------------------------------------
-function StaffLogin({ onLogin }) {
-    const [login, setLogin] = useState({ email: "", password: "" });
-    const [error, setError] = useState("");
-    function handleChange(event) {
-        setLogin((prev) => ({ ...prev, [event.target.name]: event.target.value }));
-        setError("");
-    }
-    function handleSubmit(event) {
-        event.preventDefault();
-        if (login.email === "" || login.password === "") {
-            setError("Please enter your email and password.");
-            return;
-        }
-        const matches = staffAccounts.filter((account) => account.email === login.email.toLowerCase() && account.password === login.password);
-        if (matches.length === 0) {
-            setError("Wrong email or password.");
-        }
-        else {
-            onLogin(matches[0]);
-        }
-    }
-    return (<Panel title="Staff login">
-      <p className="navibot-muted">For SmartStore staff only. Demo: may@smartstore.sg / demo1234</p>
-      <form className="navibot-visit-form" onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" value={login.email} onChange={handleChange} placeholder="you@smartstore.sg"/>
-
-        <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" value={login.password} onChange={handleChange}/>
-
-        {error !== "" && <p className="navibot-error">{error}</p>}
-
-        <div className="navibot-buttons">
-          <button type="submit" className="navibot-btn">Log in</button>
-        </div>
-      </form>
-    </Panel>);
-}
+import { ChatMessage, MessageInput } from "./ChatParts";
 // ---------------------------------------------------------------
 // StaffInbox: staff see waiting / resolved chats, reply, resolve, delete
 // L9 .filter() for the two lists, L4 .map() + ternary, L6 function props
@@ -146,4 +103,4 @@ function StaffInbox({ tickets, staffUser, onReply, onResolve, onDelete, onToggle
       </div>
     </div>);
 }
-export { StaffLogin, StaffInbox };
+export { StaffInbox };

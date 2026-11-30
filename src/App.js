@@ -9,12 +9,17 @@ import './SmartStore.css';
 import Login from './Login';
 import { isShelfFull, findFreeLocation, planLimits } from './storageRules';
 import { WarehouseLocation, OpeningHours, StockInformation, VisitPlanner } from './components/NaviBot/InfoPanels';
+import { intents } from './naviData';
 export default function App() {
     const [page, setPage] = useState('Home');
     const [returnPage, setReturnPage] = useState('Home');
+    // Which NaviBot page is open: Check stock, Plan a visit or Opening hours (empty array if none)
+    // L9 .filter() on the intents array from naviData.js
+    const naviPage = intents.filter((item) => page === 'Navi:' + item.id);
+    const isNaviPage = naviPage.length > 0;
     // Remember the previous page before opening a NaviBot service.
     function openNaviPage(id) {
-        if (!page.startsWith('Navi:')) {
+        if (!isNaviPage) {
             setReturnPage(page);
         }
         setPage('Navi:' + id);
@@ -59,14 +64,14 @@ export default function App() {
 
     let pages;
     if (role === 'Guest') {
-        pages = ['Home', 'Storage Plans', 'Location'];
+        pages = ['Home', 'Storage Plans', 'Location', 'NaviBot'];
         if (page === 'Login') pages = ['Home', 'Storage Plans'];
     } else if (role === 'Driver') {
-        pages = ['Dashboard', 'Deliveries'];
+        pages = ['Dashboard', 'Deliveries', 'NaviBot'];
     } else if (role === 'Customer') {
-        pages = ['Dashboard', 'Booking', 'Inventory', 'Storage Map', 'Stock Movement', 'Stock History', 'Deliveries'];
+        pages = ['Dashboard', 'Booking', 'Inventory', 'Storage Map', 'Stock Movement', 'Stock History', 'Deliveries', 'NaviBot'];
     } else {
-        pages = ['Dashboard', 'Booking', 'Inventory', 'Storage Map', 'Stock In', 'Stock Out', 'Stock Movement', 'Stock History', 'Deliveries', 'Location'];
+        pages = ['Dashboard', 'Booking', 'Inventory', 'Storage Map', 'Stock In', 'Stock Out', 'Stock Movement', 'Stock History', 'Deliveries', 'Location', 'NaviBot'];
     }
     const visibleDeliveries = deliveries.filter(d => role !== 'Customer' || d.company === company).filter(d => role !== 'Driver' || d.driver === 'Alex Tan');
     // ---------- Inventory, Storage Map and Booking (June) ----------
@@ -141,10 +146,47 @@ export default function App() {
     }
 
     // ---------------------------------------------------------------
-    function request(text) { if (role !== 'Customer')
-        return ''; const lower = text.toLowerCase(); if (!/collect|pick up|pickup|take out|urgent|asap|need.*today/.test(lower))
-        return ''; const item = visible.filter(i => lower.includes((i.sku || i.id).toLowerCase()) || lower.includes(i.name.toLowerCase()))[0]; if (!item)
-        return 'Please include the product ID in your collection request.'; const now = new Date(); const urgent = /urgent|asap|now|today|immediately/.test(lower); setHistory(prev => [...prev, { id: prev.length + 1, company, name: item.name, productId: item.sku || item.id, type: 'Collection request', quantity: 0, time: now.toLocaleString(), priority: urgent ? 'Urgent' : 'Normal', status: 'Pending collection', requestedBy: user.email, note: text }]); return 'Collection request recorded as ' + (urgent ? 'urgent' : 'normal') + '. Stock will update when staff scan the goods out.'; }
+    // ---------- NaviBot: collection request typed in the chat (May) ----------
+    // e.g. "Please collect FM001 urgently". Returns NaviBot's reply, or '' if it is not a collection request.
+    // L9 .filter() checks which words from each list are in the message.
+    const collectWords = ['collect', 'pick up', 'pickup', 'take out', 'urgent', 'asap'];
+    const urgentWords = ['urgent', 'asap', 'now', 'today', 'immediately'];
+    function request(text) {
+        if (role !== 'Customer') {
+            return '';
+        }
+        const lower = text.toLowerCase();
+        const foundCollectWords = collectWords.filter((word) => lower.includes(word));
+        const needToday = lower.includes('need') && lower.includes('today');
+        if (foundCollectWords.length === 0 && !needToday) {
+            return '';
+        }
+        // The customer's product whose ID or name is in the message
+        const matches = visible.filter((i) => lower.includes((i.sku ? i.sku : i.id).toLowerCase()) || lower.includes(i.name.toLowerCase()));
+        if (matches.length === 0) {
+            return 'Please include the product ID in your collection request.';
+        }
+        const item = matches[0];
+        const urgent = urgentWords.filter((word) => lower.includes(word)).length > 0;
+        const now = new Date();
+        setHistory((prev) => [...prev, {
+            id: prev.length + 1,
+            company,
+            name: item.name,
+            productId: item.sku ? item.sku : item.id,
+            type: 'Collection request',
+            quantity: 0,
+            time: now.toLocaleString(),
+            priority: urgent ? 'Urgent' : 'Normal',
+            status: 'Pending collection',
+            requestedBy: user.email,
+            note: text
+        }]);
+        if (urgent) {
+            return 'Collection request recorded as urgent. Stock will update when staff scan the goods out.';
+        }
+        return 'Collection request recorded as normal. Stock will update when staff scan the goods out.';
+    }
     // Validate and record a customer collection request.
     function createCollection(id, quantity, date, collector) {
         const item = visible.find(i => i.id === id);
@@ -175,14 +217,13 @@ export default function App() {
 <div className="smart-layout">
 <nav>
 <small>{user ? 'WORKSPACE' : 'EXPLORE'}</small>{pages.map(p => <button className={page === p ? 'active' : ''} key={p} onClick={() => setPage(p)}>{p}</button>)}</nav>
-<main>
-  {page.startsWith('Navi:') && <div className="navibot-container navi-detail-page">
+{page !== 'NaviBot' && <main>
+  {isNaviPage && <div className="navibot-container navi-detail-page">
 <button className="navi-back" onClick={() => setPage(returnPage)}>← Back to previous page</button>
 <div className="smart-heading">
-<span>NAVIBOT / WAREHOUSE ASSISTANCE</span>
-<h2>{{ 'Navi:stock': 'Check stock', 'Navi:visit': 'Plan a visit', 'Navi:hours': 'Opening hours' }[page]}</h2>
+<h2>{naviPage[0].title}</h2>
 </div>
-<div className="navi-page-tabs">{[['stock', 'Check stock'], ['visit', 'Plan a visit'], ['hours', 'Opening hours']].map(([id, label]) => <button key={id} className={page === 'Navi:' + id ? 'active' : ''} onClick={() => openNaviPage(id)}>{label}</button>)}</div>{page === 'Navi:stock' && (role === 'Guest' || role === 'Driver' ? <section>Please sign in with an authorised inventory account to check stock.</section> : <StockInformation items={visible}/>)}{page === 'Navi:visit' && <>
+<div className="navi-page-tabs">{intents.map((item) => <button key={item.id} className={page === 'Navi:' + item.id ? 'active' : ''} onClick={() => openNaviPage(item.id)}>{item.label}</button>)}</div>{page === 'Navi:stock' && (role === 'Guest' || role === 'Driver' ? <section>Please sign in with an authorised inventory account to check stock.</section> : <StockInformation items={visible}/>)}{page === 'Navi:visit' && <>
 <WarehouseLocation />
 <VisitPlanner />
 </>}{page === 'Navi:hours' && <OpeningHours />}</div>}
@@ -223,8 +264,9 @@ export default function App() {
   {page === 'Stock Movement' && <StockMovement items={visible} role={role} history={history.filter(h => role !== 'Customer' || h.company === company)} onRequest={createCollection}/>}
   {(page === 'Stock In' || page === 'Stock Out' || page === 'Stock History') && <Movement key={page} mode={page} items={visible} role={role} history={history.filter(h => role !== 'Customer' || h.company === company)} onMove={move}/>}
   {page === 'Deliveries' && <Deliveries role={role} items={visibleDeliveries} onUpdate={(id, status) => setDeliveries(prev => prev.map(d => d.id === id ? { ...d, status } : d))}/>}
-  </main>
+  </main>}
+{/* NaviBot: the corner pop-up on every page, or the full page when "NaviBot" is chosen in the menu */}
+<NaviBot role={role} company={company} fullPage={page === 'NaviBot'} onRequest={request} onNavigate={openNaviPage} onOpenPage={() => setPage('NaviBot')}/>
 </div>
-<NaviBot stockItems={visible} role={role} onRequest={request} onNavigate={openNaviPage}/>
 </div>;
 }

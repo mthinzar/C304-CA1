@@ -32,6 +32,18 @@ function StockInformation({ items = stockItems }) {
     }
     // Products whose name contains what the customer searched
     const results = items.filter((item) => item.name.toLowerCase().includes(searchedProduct.toLowerCase()));
+    // Pick the badge for one product (L4: if/else outside JSX)
+    function getBadge(quantity) {
+        if (quantity === 0) {
+            return <span className="navibot-badge out">Out of stock</span>;
+        }
+        else if (quantity <= lowStockLevel) {
+            return <span className="navibot-badge low">Low stock</span>;
+        }
+        else {
+            return <span className="navibot-badge in">In stock</span>;
+        }
+    }
     return (<Panel title="Check stock availability">
       <p className="navibot-muted">Type a product name, e.g. "box" or "tape".</p>
 
@@ -63,9 +75,7 @@ function StockInformation({ items = stockItems }) {
                 <td>{item.name}</td>
                 <td>{item.quantity}</td>
                 <td>{item.zone}</td>
-                <td>
-                  {item.quantity === 0 ? (<span className="navibot-badge out">Out of stock</span>) : item.quantity <= lowStockLevel ? (<span className="navibot-badge low">Low stock</span>) : (<span className="navibot-badge in">In stock</span>)}
-                </td>
+                <td>{getBadge(item.quantity)}</td>
               </tr>))}
           </tbody>
         </table>)}

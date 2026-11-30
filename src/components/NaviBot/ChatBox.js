@@ -1,4 +1,4 @@
-// The customer's chat box, and the "Ask NaviBot" pop-up in the corner that reuses it.
+// The customer's chat box (used in the "Ask NaviBot" pop-up and on the NaviBot page).
 import { useState } from "react";
 import { suggestedQuestions } from "../../naviData";
 import { ChatMessage, MessageInput } from "./ChatParts";
@@ -6,10 +6,12 @@ import { ChatMessage, MessageInput } from "./ChatParts";
 // ChatBox: the customer's chat (messages, suggestions, input box)
 // The messages now live in NaviBot (lifted state), so staff can see them too.
 // L6 functions passed as props: onSend, onTalkToStaff, onNewChat
-// onClose is only given by the corner pop-up (CornerWidget).
+// onClose is only given by the corner pop-up.
 // If there is an onClose, we show a "Close" button instead of "Hide chat".
+// knownName = the logged-in customer's company. If we know it, "Talk to staff"
+// sends the chat straight away instead of asking for a name.
 // ---------------------------------------------------------------
-function ChatBox({ ticket, onSend, onTalkToStaff, onNewChat, onClose, askNameFirst = false }) {
+function ChatBox({ ticket, knownName = "", onSend, onTalkToStaff, onNewChat, onClose, askNameFirst = false }) {
     const [showChat, setShowChat] = useState(true);
     const [showNameForm, setShowNameForm] = useState(askNameFirst); // true when opened from "Talk to staff"
     const [customerName, setCustomerName] = useState("");
@@ -26,6 +28,14 @@ function ChatBox({ ticket, onSend, onTalkToStaff, onNewChat, onClose, askNameFir
         else {
             onTalkToStaff(customerName);
             setShowNameForm(false);
+        }
+    }
+    function handleTalkClick() {
+        if (knownName !== "") {
+            onTalkToStaff(knownName);
+        }
+        else {
+            setShowNameForm(true);
         }
     }
     function handleNewChat() {
@@ -49,7 +59,7 @@ function ChatBox({ ticket, onSend, onTalkToStaff, onNewChat, onClose, askNameFir
         </div>
 
         <div className="navibot-chat-actions">
-          {ticket.status === "Bot" && (<button onClick={() => setShowNameForm(true)}>Talk to staff</button>)}
+          {ticket.status === "Bot" && (<button onClick={handleTalkClick}>Talk to staff</button>)}
           <button onClick={handleNewChat}>New chat</button>
           {onClose ? (<button onClick={onClose}>Close</button>) : (<button onClick={() => setShowChat(!showChat)}>
               {showChat ? "Hide chat" : "Show chat"}
@@ -85,23 +95,4 @@ function ChatBox({ ticket, onSend, onTalkToStaff, onNewChat, onClose, askNameFir
         </div>)}
     </div>);
 }
-// ---------------------------------------------------------------
-// CornerWidget: "Ask NaviBot" button in the bottom-right corner.
-// Clicking it opens a small pop-up with the SAME ChatBox (same chat),
-// so the customer can ask a question from anywhere on the page.
-// L8 boolean state (isOpen), L4 ternary, L5/L6 reusing a component with props
-// ---------------------------------------------------------------
-// isOpen lives in NaviBot (lifted state), so the big ask box and the
-// "Talk to staff" link on the home screen can open this pop-up too.
-function CornerWidget({ ticket, isOpen, askName, onOpen, onClose, onSend, onTalkToStaff, onNewChat }) {
-    return (<div className="navibot-widget">
-      {isOpen && (<div className="navibot-widget-panel">
-          <ChatBox key={askName ? "ask-name" : "chat"} ticket={ticket} onSend={onSend} onTalkToStaff={onTalkToStaff} onNewChat={onNewChat} onClose={onClose} askNameFirst={askName}/>
-        </div>)}
-
-      <button className="navibot-widget-button" onClick={isOpen ? onClose : onOpen}>
-        {isOpen ? "Close" : "Ask NaviBot"}
-      </button>
-    </div>);
-}
-export { ChatBox, CornerWidget };
+export { ChatBox };
