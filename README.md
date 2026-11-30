@@ -47,13 +47,46 @@ All passwords are `demo1234`.
 
 ## 3. Problem Statement
 
-Many small businesses still manage their warehouse stock using Excel spreadsheets, WhatsApp messages and paper records. This causes:
+Small businesses in Singapore need somewhere to keep their stock, but warehouse space is expensive, and many still track their goods with spreadsheets, paper and WhatsApp messages.
 
-1. **Incorrect stock records.** Quantities are not updated when goods come in or go out.
-2. **Goods are hard to find.** Staff and customers don't know which zone, rack or shelf an item is on.
-3. **Too many repeated questions.** Customers keep messaging staff to ask about stock levels, opening hours or deliveries.
+### Real-world evidence
 
-SmartStore solves this by putting **storage booking, inventory, stock movements, deliveries and customer support in one website**.
+| Problem | What the data shows | Source |
+|---|---|---|
+| **Warehouse space is expensive and hard to find** | Singapore industrial rents rose for the **23rd quarter in a row** in 2Q2026, reaching their **highest level since 1996**. Warehouse rents rose 0.5% that quarter, and warehouses were **89.4% occupied**. | [EdgeProp, Jul 2026 (JTC data)](https://www.edgeprop.sg/property-news/industrial-rents-climb-05-2q2026-reaching-highest-level-1996), [JLL: Singapore's logistics drought](https://www.jll.com/en-ae/insights/singapore-logistics-drought-pushes-up-rents-values) |
+| **SMEs are worried about costs and faster delivery** | In a survey of **900+ Singapore SMEs**, **43%** named high logistics costs and **42%** named rising rent as top concerns. **Over 50%** said customers now expect faster delivery than last year. | [Lalamove Singapore SME Survey, Dec 2025](https://www.lalamove.com/en-sg/blog/press-release-sme-survey) |
+| **Spreadsheets are still the main inventory tool, and they cause errors** | **84.8%** of inventory professionals use spreadsheets, and **74.3%** use them as their main tool. **44.8%** say inaccurate inventory data is a top challenge, and **44%** run out of stock at least once a month. *(US survey of 400 professionals.)* | [inFlow, State of Inventory Management 2026](https://inflowinventory.com/blog/state-of-inventory-management-2026) |
+
+In short: space is **costly**, so SMEs should only pay for what they need, and manual records lead to **lost, miscounted and hard-to-find stock**.
+
+### How SmartStore solves it
+
+| Problem | How SmartStore helps |
+|---|---|
+| Warehouse space is expensive | SMEs **rent only the space they need** with Small, Medium or Large plans (up to 4, 8 or 12 products). Shelves are **shared**, and new products are **placed on free shelves automatically**, so no space is wasted. |
+| Spreadsheets cause errors | Customers **import their Excel file once**. After that, stock is updated **in the app** with every Stock In / Stock Out, with a timestamped history. They can **download an up-to-date Excel copy** any time. |
+| Goods are hard to find | The **Storage Map** shows every zone, rack and shelf. Searching for a product **highlights the rack** it's on. |
+| Customers want faster service | Customers **request collections online**. Requests needed within 24 hours are marked **Urgent**, and deliveries can be **tracked**. |
+| Staff get the same questions again and again | **NaviBot** answers common questions (stock, opening hours, location) and hands over to a staff member when needed. |
+
+### How SmartStore compares with existing apps
+
+Popular inventory apps such as **Zoho Inventory** and **Sortly** are built for **one business to manage its own stock**. SmartStore is built for **a warehouse that rents space to many businesses**, so it includes features those apps don't focus on.
+
+| Feature | SmartStore | Zoho Inventory | Sortly |
+|---|---|---|---|
+| Track stock quantities and locations | ✅ Zones / racks / shelves | ✅ [Bin locations](https://www.zoho.com/inventory/bin-locations/) | ✅ [Folders and locations](https://www.capterra.com/p/169199/Sortly-Pro/) |
+| Low stock alerts | ✅ | ✅ | ✅ |
+| **Book and pay for storage space** (plans with space limits) | ✅ | Not mentioned | Not mentioned |
+| **Automatic shelf assignment** for new products | ✅ | Put-away into designated bins (not described as automatic) | Not mentioned |
+| **Each client company sees only its own goods** in a shared warehouse | ✅ | Not mentioned | Not mentioned |
+| **Excel onboarding** that places every product on a shelf | ✅ | Not mentioned | Excel integration |
+| Customer chatbot with **handover to staff** | ✅ NaviBot | Not checked | Not checked |
+| Barcode scanning, mobile apps, accounting integrations | ❌ Not yet | ✅ | ✅ |
+
+*Based on the rivals' public product pages, checked in Nov 2026. "Not mentioned" means we couldn't find it on those pages, not that it can never be done.*
+
+**What makes SmartStore different:** it combines **renting storage space**, **automatic shelf placement**, **customer self-service** and **support chat** in one simple app for SMEs, instead of a business needing separate tools for each. Rival apps are stronger at barcode scanning and integrations, which we could add in future versions.
 
 ---
 
@@ -227,7 +260,7 @@ All data is fictional and stored in `smartData.js` and `naviData.js`. `App.js` l
 
 ### Excel import templates
 
-The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hardware.xlsx`, `HomeCraft_Furniture.xlsx`) to test the Setup page. The import reads the `id`, `name`, `category` and `quantity` columns. Each product is then **automatically placed on a free shelf** in the zone for its category (e.g. Furniture → Zone C). If that zone is full, the product is marked **Unassigned**, and staff can place it later with **"Find a free shelf"** on the Storage Map. When testing, register with a **new** company name and email, because existing ones are rejected.
+The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hardware.xlsx`, `HomeCraft_Furniture.xlsx`) to test the Setup page. The import reads the `id`, `name`, `category` and `quantity` columns. Each product is then **automatically placed on a free shelf** in the zone for its category (e.g. Furniture → Zone C). If that zone is full, it goes to a free shelf in **another zone**. Only if the **whole warehouse** is full is it marked **Unassigned**, and staff place it later with **"Find a free shelf"** on the Storage Map. When testing, register with a **new** company name and email, because existing ones are rejected.
 
 ---
 
