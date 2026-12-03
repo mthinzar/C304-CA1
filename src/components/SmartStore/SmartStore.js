@@ -1,0 +1,187 @@
+import HomePage from './HomePage';
+import StoragePlansPage from './StoragePlansPage';
+import LocationPage from './LocationPage';
+import StockMovement from './StockMovement';
+import Setup from './Setup';
+import Dashboard from './Dashboard';
+import { useState } from 'react';
+import { initialInventory, companies, plans, initialDeliveries, initialHistory } from '../../smartData';
+import Inventory from './Inventory';
+import Booking from './Booking';
+import StorageMap from './StorageMap';
+import Movement from './Movement';
+import Deliveries from './Deliveries';
+import '../../SmartStore.css';
+import Login from './Login';
+import { isShelfFull, findFreeLocation, planLimits } from '../../storageRules';
+export default function SmartStore() {
+    const [page, setPage] = useState('Home');
+    const [user, setUser] = useState(null);
+    const [accounts, setAccounts] = useState([
+        { email: 'freshmart@smartstore.sg', company: companies[0], role: 'Customer', password: 'demo1234' },
+        { email: 'lim@smartstore.sg', company: companies[1], role: 'Customer', password: 'demo1234' },
+        { email: 'homecraft@smartstore.sg', company: companies[2], role: 'Customer', password: 'demo1234' },
+        { email: 'driver@smartstore.sg', company: 'SmartStore', role: 'Driver', password: 'demo1234' },
+        { email: 'staff@smartstore.sg', company: 'SmartStore', role: 'Staff', password: 'demo1234' },
+        { email: 'admin@smartstore.sg', company: 'SmartStore', role: 'Admin', password: 'demo1234' }
+    ]);
+    const role = user ? user.role : 'Guest';
+    const company = user ? user.company : '';
+    function login(account) {
+        setUser(account);
+        setPage('Dashboard');
+    }
+    function completeSetup(account, plan, rows) {
+        setAccounts(prev => [...prev, account]);
+        setItems(prev => [...prev, ...rows]);
+        setBookings(prev => [...prev, { id: prev.length + 1, company: account.company, plan, status: 'Paid (demo)' }]);
+        setPage('Login');
+    }
+    const [selectedPlan, setSelectedPlan] = useState('Small');
+    function logout() {
+        setUser(null);
+        setPage('Home');
+    }
+    const [items, setItems] = useState(initialInventory);
+    const [history, setHistory] = useState(initialHistory);
+    const [deliveries, setDeliveries] = useState(initialDeliveries);
+    const [bookings, setBookings] = useState([{ id: 1, company: companies[0], plan: 'Large', status: 'Paid (demo)' }, { id: 2, company: companies[1], plan: 'Medium', status: 'Paid (demo)' }, { id: 3, company: companies[2], plan: 'Large', status: 'Paid (demo)' }]);
+    // Decide which inventory and menu options the current user can access.
+    let visible = items;
+    if (role === 'Guest' || role === 'Driver') {
+        visible = [];
+    } else if (role === 'Customer') {
+        visible = items.filter(item => item.company === company);
+    }
+
+    let pages;
+    if (role === 'Guest') {
+        pages = ['Home', 'Storage Plans', 'Location'];
+        if (page === 'Login') pages = ['Home', 'Storage Plans'];
+    } else if (role === 'Driver') {
+        pages = ['Dashboard', 'Deliveries'];
+    } else if (role === 'Customer') {
+        pages = ['Dashboard', 'Booking', 'Inventory', 'Storage Map', 'Stock Movement', 'Stock History', 'Deliveries'];
+    } else {
+        pages = ['Dashboard', 'Booking', 'Inventory', 'Storage Map', 'Stock In', 'Stock Out', 'Stock Movement', 'Stock History', 'Deliveries', 'Location'];
+    }
+    const visibleDeliveries = deliveries.filter(d => role !== 'Customer' || d.company === company).filter(d => role !== 'Driver' || d.driver === 'Alex Tan');
+    // ---------- Inventory, Storage Map and Booking (June) ----------
+
+    // Customer companies, for the company dropdown in the product form
+    const companyOptions = accounts.filter((a) => a.role === 'Customer').map((a) => a.company);
+
+    // How many products a company can store, from all its active bookings
+    // e.g. Large (12) + Small (4) = 16
+    function getProductLimit(companyName) {
+        const activeBookings = bookings.filter((b) => b.company === companyName && b.status !== 'Cancelled');
+        return activeBookings.reduce((total, b) => total + planLimits[b.plan], 0);
+    }
+
+    // Add a new product or save changes to an existing one.
+    // Returns an error message, or '' if it worked.
+    function saveProduct(form) {
+        let productCompany = form.company;
+        if (role === 'Customer') {
+            productCompany = company;
+        }
+        const sku = form.sku.trim();
+
+        if (sku === '' || form.name.trim() === '' || form.category.trim() === '' || productCompany === '') {
+            return 'Please fill in all the product details.';
+        }
+        if (!Number.isInteger(form.quantity) || form.quantity < 0) {
+            return 'Quantity must be a whole number, 0 or more.';
+        }
+        const sameId = items.filter((i) => i.company === productCompany && (i.sku || i.id) === sku && i.id !== form.id);
+        if (sameId.length > 0) {
+            return 'Product ID already exists.';
+        }
+
+        if (form.id === '') {
+            // New product: check the storage plan, then find a free shelf for its category
+            const companyProducts = items.filter((i) => i.company === productCompany);
+            const limit = getProductLimit(productCompany);
+            if (companyProducts.length >= limit) {
+                return 'The storage plan allows ' + limit + ' products. Please book a bigger plan to add more.';
+            }
+            const location = findFreeLocation(items, form.category);
+            const newProduct = { ...form, ...location, sku: sku, company: productCompany, id: productCompany + '-' + sku };
+            setItems((prev) => [...prev, newProduct]);
+        } else {
+            // Edited product: it keeps its location (staff move it on the Storage Map)
+            const updatedProduct = { ...form, sku: sku, company: productCompany };
+            setItems((prev) => prev.map((i) => (i.id === form.id ? updatedProduct : i)));
+        }
+        return '';
+    }
+
+    function removeProduct(id) {
+        setItems((prev) => prev.filter((i) => i.id !== id));
+    }
+
+    // Move a product to another shelf (Storage Map). Returns false if that shelf is full.
+    function assignLocation(id, zone, rack, shelf) {
+        if (isShelfFull(items, zone, rack, shelf, id)) {
+            return false;
+        }
+        setItems((prev) => prev.map((i) => (i.id === id ? { ...i, zone: zone, rack: rack, shelf: shelf } : i)));
+        return true;
+    }
+
+    function addBooking(booking) {
+        setBookings((prev) => [...prev, { ...booking, id: Date.now() }]);
+    }
+
+    function cancelBooking(id) {
+        setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status: 'Cancelled' } : b)));
+    }
+
+    // ---------------------------------------------------------------
+    // Validate and record a customer collection request.
+    function createCollection(id, quantity, date, collector) {
+        const item = visible.find(i => i.id === id);
+        const deadline = new Date(date);
+        const hours = (deadline - new Date()) / 3600000;
+        if (role !== 'Customer' || !item || !Number.isInteger(quantity) || quantity < 1 || quantity > item.quantity || !date || !Number.isFinite(hours) || hours < 0 || !collector.trim())
+            return 'Enter a valid product, quantity, future collection time and collector.';
+        setHistory(prev => [...prev, { id: prev.length + 1, company, name: item.name, productId: item.sku || item.id, type: 'Collection request', quantity, time: new Date().toLocaleString(), requiredAt: deadline.toLocaleString(), collector, priority: hours <= 24 ? 'Urgent' : 'Normal', status: 'Pending collection', requestedBy: user.email }]);
+        return 'Collection request submitted. Stock updates after scan-out.';
+    }
+    // Update stock quantities and record the movement history.
+    function move(id, type, quantity, collector) {
+        const item = items.filter(i => i.id === id)[0];
+        if (!item || quantity <= 0 || !Number.isInteger(quantity) || (type === 'Out' && quantity > item.quantity))
+            return false;
+        setItems(prev => prev.map(i => i.id === id ? { ...i, quantity: i.quantity + (type === 'In' ? quantity : -quantity) } : i));
+        setHistory(prev => [...prev, { id: prev.length + 1, company: item.company, name: item.name, productId: item.sku || item.id, type, quantity, time: new Date().toLocaleString(), collector, location: item.zone + ' / ' + item.rack + ' / ' + item.shelf, status: 'Completed', before: item.quantity, after: item.quantity + (type === 'In' ? quantity : -quantity) }]);
+        return true;
+    }
+    return <div className="smart-app">
+<header>
+<div>
+<h1>SmartStore<span>.</span>
+</h1>
+<small>Warehouse management</small>
+</div>{user ? <div>{company} · {role} <button onClick={logout}>Log out</button>
+</div> : <button onClick={() => setPage('Login')}>Login</button>}</header>
+<div className="smart-layout">
+<nav>
+<small>{user ? 'WORKSPACE' : 'EXPLORE'}</small>{pages.map(p => <button className={page === p ? 'active' : ''} key={p} onClick={() => setPage(p)}>{p}</button>)}</nav>
+<main>
+  {page === 'Home' && <HomePage user={user} setPage={setPage} />}
+  {page === 'Login' && <Login accounts={accounts} onLogin={login}/>}
+  {page === 'Location' && <LocationPage />}
+  {page === 'Storage Plans' && <StoragePlansPage plans={plans} planLimits={planLimits} bookings={bookings} setSelectedPlan={setSelectedPlan} setPage={setPage} />}
+  {page === 'Setup' && !user && <Setup plan={selectedPlan} accounts={accounts} items={items} onComplete={completeSetup}/>}
+  {page === 'Dashboard' && <Dashboard items={visible} deliveries={visibleDeliveries} bookings={bookings.filter(b => role !== 'Customer' || b.company === company)} role={role} company={company} onNavigate={setPage} history={history.filter(h => role !== 'Customer' || h.company === company)}/>}
+  {page === 'Booking' && <Booking company={company} role={role} bookings={bookings} onBook={addBooking} onCancel={cancelBooking}/>}
+  {page === 'Inventory' && <Inventory items={visible} company={company} role={role} companyOptions={companyOptions} productLimit={getProductLimit(company)} onSave={saveProduct} onRemove={removeProduct}/>}
+  {page === 'Storage Map' && <StorageMap items={visible} allItems={items} role={role} onAssign={assignLocation}/>}
+  {page === 'Stock Movement' && <StockMovement items={visible} role={role} history={history.filter(h => role !== 'Customer' || h.company === company)} onRequest={createCollection}/>}
+  {(page === 'Stock In' || page === 'Stock Out' || page === 'Stock History') && <Movement key={page} mode={page} items={visible} role={role} history={history.filter(h => role !== 'Customer' || h.company === company)} onMove={move}/>}
+  {page === 'Deliveries' && <Deliveries role={role} items={visibleDeliveries} onUpdate={(id, status) => setDeliveries(prev => prev.map(d => d.id === id ? { ...d, status } : d))}/>}
+  </main>
+</div>
+</div>;
+}
