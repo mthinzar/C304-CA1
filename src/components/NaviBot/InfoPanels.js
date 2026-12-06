@@ -1,11 +1,7 @@
-// The panels that open when the customer clicks Check stock, Plan a visit or Opening hours.
 import { useState } from "react";
 import { openingHours, stockItems, lowStockLevel, visitPurposes, visitTimes, warehouseMapLink } from "../../naviData";
 import { Panel } from "./ChatParts";
-// ---------------------------------------------------------------
-// StockInformation: search the stock list by product name
-// L10 controlled input, L9 .filter(), L4 .map() + ternary
-// ---------------------------------------------------------------
+
 function StockInformation({ items = stockItems }) {
     const [productName, setProductName] = useState("");
     const [searchedProduct, setSearchedProduct] = useState("");
@@ -30,9 +26,9 @@ function StockInformation({ items = stockItems }) {
         setSearchedProduct("");
         setError("");
     }
-    // Products whose name contains what the customer searched
+
     const results = items.filter((item) => item.name.toLowerCase().includes(searchedProduct.toLowerCase()));
-    // Pick the badge for one product (L4: if/else outside JSX)
+
     function getBadge(quantity) {
         if (quantity === 0) {
             return <span className="navibot-badge out">Out of stock</span>;
@@ -81,10 +77,7 @@ function StockInformation({ items = stockItems }) {
         </table>)}
     </Panel>);
 }
-// ---------------------------------------------------------------
-// WarehouseLocation: directions link + show/hide details
-// L8 boolean state, L4 && and ternary
-// ---------------------------------------------------------------
+
 function WarehouseLocation() {
     const [showLocation, setShowLocation] = useState(false);
     function handleShowLocation() {
@@ -111,11 +104,7 @@ function WarehouseLocation() {
         </div>)}
     </Panel>);
 }
-// ---------------------------------------------------------------
-// VisitPlanner: the visit request form
-// L10 one object in state + handleChange with ...prev (Activity 2)
-// L10 <form onSubmit> + preventDefault, L4 .map() for <option>
-// ---------------------------------------------------------------
+
 const emptyVisit = { name: "", date: "", purpose: "stock", time: "10:00" };
 function VisitPlanner() {
     const [visit, setVisit] = useState(emptyVisit);
@@ -132,7 +121,7 @@ function VisitPlanner() {
             setSubmitted(false);
         }
         else if (new Date(visit.date).getDay() === 0) {
-            // getDay() works like getHours() from L5: 0 = Sunday
+
             setError("We are closed on Sundays. Please choose another day.");
             setSubmitted(false);
         }
@@ -146,7 +135,7 @@ function VisitPlanner() {
         setSubmitted(false);
         setError("");
     }
-    // Get the words to show for the chosen purpose and time
+
     const purposeLabel = visitPurposes.filter((p) => p.value === visit.purpose)[0].label;
     const timeLabel = visitTimes.filter((t) => t.value === visit.time)[0].label;
     return (<Panel title="Plan your warehouse visit">
@@ -189,19 +178,16 @@ function VisitPlanner() {
         </div>)}
     </Panel>);
 }
-// ---------------------------------------------------------------
-// OpeningHours: the hours table + "Open now / Closed now"
-// L5 Activity 7: new Date().getHours(), L4 if/else and .map()
-// ---------------------------------------------------------------
+
 function OpeningHours() {
-    const today = new Date().getDay(); // 0 = Sunday, 6 = Saturday
-    const hour = new Date().getHours(); // 0 to 23
+    const today = new Date().getDay();
+    const hour = new Date().getHours();
     let isOpen = false;
     if (today >= 1 && today <= 5) {
-        isOpen = hour >= 9 && hour < 18; // Mon-Fri 9 AM - 6 PM
+        isOpen = hour >= 9 && hour < 18;
     }
     else if (today === 6) {
-        isOpen = hour >= 10 && hour < 16; // Sat 10 AM - 4 PM
+        isOpen = hour >= 10 && hour < 16;
     }
     return (<Panel title="SmartStore opening hours">
       <p className={isOpen ? "navibot-status open" : "navibot-status closed"}>

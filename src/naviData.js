@@ -1,5 +1,3 @@
-// All the fixed data NaviBot uses (L4: arrays of objects that we display with .map)
-// The 3 options shown as cards at the top
 export const intents = [
     {
         id: "stock",
@@ -20,9 +18,7 @@ export const intents = [
         desc: "Find out if we're open before you travel."
     }
 ];
-// Keyword → reply. The bot uses the FIRST keyword it finds in the message,
-// so specific words come first and short greetings ("hi") come last.
-// (Otherwise "which" or "this" would match "hi".)
+
 export const botResponses = [
     {
         keyword: "stock",
@@ -74,13 +70,13 @@ export const suggestedQuestions = [
     "What are your opening hours?",
     "Can I check stock?"
 ];
-// Opening hours table
+
 export const openingHours = [
     { day: "Monday - Friday", time: "9:00 AM - 6:00 PM" },
     { day: "Saturday", time: "10:00 AM - 4:00 PM" },
     { day: "Sunday", time: "Closed" }
 ];
-// Stock list for the "Check stock" search
+
 export const stockItems = [
     { id: 1, name: "Cardboard Boxes (Large)", quantity: 240, zone: "Zone A" },
     { id: 2, name: "Bubble Wrap Roll", quantity: 15, zone: "Zone A" },
@@ -89,9 +85,9 @@ export const stockItems = [
     { id: 5, name: "Plastic Storage Bins", quantity: 85, zone: "Zone C" },
     { id: 6, name: "Foam Corner Protectors", quantity: 12, zone: "Zone C" }
 ];
-// At or below this number, an item shows as "Low stock"
+
 export const lowStockLevel = 20;
-// Dropdown options for the visit form (shown with .map)
+
 export const visitPurposes = [
     { value: "stock", label: "Check stock" },
     { value: "pickup", label: "Collect items" },
@@ -104,14 +100,7 @@ export const visitTimes = [
     { value: "15:00", label: "3:00 PM" }
 ];
 export const warehouseMapLink = "https://www.google.com/maps/dir/?api=1&destination=Woodlands%2C+Singapore";
-// ---------------------------------------------------------------
-// STAFF SIDE
-// ---------------------------------------------------------------
 
-// Each chat is one "ticket".
-// status: "Bot" (only talking to NaviBot) → "Waiting" (asked for staff) → "Resolved"
-// urgent: true = staff marked it as high priority, so it shows at the top of the inbox
-// The customer's own chat (id 1) starts empty. 101 and 102 are sample chats for the staff inbox.
 export const initialTickets = [
     { id: 1, customerName: "Guest", status: "Bot", urgent: false, messages: [] },
     {

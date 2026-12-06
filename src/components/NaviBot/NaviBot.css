@@ -1,12 +1,3 @@
-/* =========================================================
-   NaviBot styles
-   Colours: black #111111 + teal #0F766E on a light background.
-   Every class starts with "navibot-" (or sits inside
-   .navibot-container), so it will not change teammates' pages.
-   ========================================================= */
-
-/* ---------- Page background + container ---------- */
-/* soft teal glow behind the whole NaviBot page */
 .navibot-page {
   min-height: 100vh;
   padding: 20px 16px 100px;
@@ -34,7 +25,6 @@
   line-height: 1.5;
 }
 
-/* ---------- Big greeting at the top ---------- */
 .navibot-hero {
   margin: 10px 0 28px;
   text-align: center;
@@ -59,7 +49,6 @@
   color: #64748b;
 }
 
-/* ---------- Big "Ask NaviBot anything" box ---------- */
 .navibot-ask-box {
   display: flex;
   align-items: center;
@@ -99,7 +88,6 @@
   background-color: #0f766e;
 }
 
-/* Chat shown on the home page after asking (instead of the big ask box) */
 .navibot-page-chat .navibot-chat {
   margin-top: 0;
   background-color: #ffffff;
@@ -110,7 +98,6 @@
   max-height: 380px;
 }
 
-/* "Prefer a person? Talk to staff" link under the ask box */
 .navibot-talk-link {
   margin: 12px 0 0;
   text-align: center;
@@ -131,14 +118,12 @@
   text-decoration: underline;
 }
 
-/* "Here's how I can help" */
 .navibot-section-title {
   margin: 36px 0 12px;
   font-size: 22px;
   color: #111111;
 }
 
-/* ---------- Options list (one row each, "View" on the right) ---------- */
 .navibot-options {
   margin-bottom: 20px;
   background-color: #ffffff;
@@ -162,7 +147,6 @@
   cursor: pointer;
 }
 
-/* no line under the last row */
 .navibot-option:last-child {
   border-bottom: none;
 }
@@ -196,7 +180,6 @@
   white-space: nowrap;
 }
 
-/* ---------- Chat bubbles ---------- */
 .navibot-container .user-message,
 .navibot-container .bot-message {
   width: fit-content;
@@ -225,7 +208,6 @@
   margin: 0;
 }
 
-/* ---------- Panels (stock, location, visit form, hours) ---------- */
 .navibot-panel {
   margin-top: 16px;
   padding: 20px;
@@ -248,7 +230,6 @@
   color: #64748b;
 }
 
-/* ---------- Buttons ---------- */
 .navibot-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -303,7 +284,6 @@
   background-color: #f1f5f9;
 }
 
-/* ---------- Form inputs ---------- */
 .navibot-stock-form {
   margin-top: 14px;
 }
@@ -340,7 +320,6 @@
   border-color: #0f766e;
 }
 
-/* ---------- Messages ---------- */
 .navibot-error {
   color: #dc2626;
   font-size: 14px;
@@ -361,7 +340,6 @@
   border-radius: 10px;
 }
 
-/* ---------- Stock results table ---------- */
 .navibot-table {
   width: 100%;
   margin-top: 16px;
@@ -403,7 +381,6 @@
   color: #b91c1c;
 }
 
-/* ---------- Opening hours ---------- */
 .navibot-status {
   display: inline-block;
   padding: 4px 12px;
@@ -433,7 +410,6 @@
   border-bottom: 1px solid #e2e8f0;
 }
 
-/* ---------- Chat box ---------- */
 .navibot-chat {
   margin-top: 26px;
   border: 1px solid #e2e8f0;
@@ -483,7 +459,7 @@
 
 .navibot-conversation {
   display: flex;
-  flex-direction: column-reverse; /* messages are reversed in NaviBot.js, so the newest sits at the bottom and stays in view */
+  flex-direction: column-reverse;
   min-height: 200px;
   max-height: 350px;
   overflow-y: auto;
@@ -496,7 +472,6 @@
   color: #94a3b8;
 }
 
-/* ---------- Suggested questions ---------- */
 .navibot-suggestions {
   padding: 12px 16px 4px;
   background-color: #ffffff;
@@ -524,7 +499,6 @@
   background-color: #ccebe6;
 }
 
-/* ---------- Message input ---------- */
 .navibot-input-row {
   display: flex;
   gap: 10px;
@@ -561,7 +535,6 @@
   background-color: #115e59;
 }
 
-/* ---------- Small screens (phones) ---------- */
 @media (max-width: 600px) {
 
   .navibot-hero h1 {
@@ -574,11 +547,6 @@
   }
 }
 
-/* =========================================================
-   STAFF SIDE
-   ========================================================= */
-
-/* ---------- Top menu (Customer view / Staff login / Staff inbox) ---------- */
 .navibot-topbar {
   display: flex;
   justify-content: flex-end;
@@ -616,7 +584,6 @@
   font-size: 12px;
 }
 
-/* ---------- Staff chat bubble ---------- */
 .navibot-container .staff-message {
   width: fit-content;
   max-width: 75%;
@@ -640,7 +607,6 @@
   color: #166534;
 }
 
-/* ---------- "Talk to staff" name form + notes ---------- */
 .navibot-name-form {
   padding: 12px 16px;
   background-color: #ffffff;
@@ -678,7 +644,6 @@
   text-align: center;
 }
 
-/* ---------- Red delete button ---------- */
 .navibot-btn-danger {
   padding: 10px 18px;
   background-color: #ffffff;
@@ -694,7 +659,6 @@
   background-color: #fdecec;
 }
 
-/* ---------- Staff inbox: list on the left, chat on the right ---------- */
 .navibot-inbox {
   display: flex;
   background-color: #ffffff;
@@ -800,10 +764,6 @@
   }
 }
 
-/* =========================================================
-   CORNER WIDGET ("Ask NaviBot" pop-up, bottom-right)
-   position: fixed keeps it in the corner even when you scroll
-   ========================================================= */
 .navibot-widget-button {
   position: fixed;
   right: 24px;
@@ -837,7 +797,6 @@
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
 }
 
-/* make the chat smaller inside the pop-up */
 .navibot-widget-panel .navibot-chat {
   margin-top: 0;
 }
@@ -880,10 +839,6 @@
   }
 }
 
-/* =========================================================
-   URGENT (staff inbox)
-   ========================================================= */
-/* small red label next to the customer name in the list */
 .navibot-inbox-item strong .navibot-badge {
   display: inline-block;
   margin: 0 0 0 6px;
@@ -892,7 +847,6 @@
   vertical-align: middle;
 }
 
-/* chat header: name + labels on the left, buttons move to a new line if there is no space */
 .navibot-inbox-head {
   flex-wrap: wrap;
 }
@@ -916,7 +870,6 @@
   background-color: #fdecec;
 }
 
-/* already urgent: solid red button ("Remove urgent") */
 .navibot-btn-urgent.active {
   background-color: #b91c1c;
   color: #ffffff;
@@ -927,7 +880,6 @@
   background-color: #991b1b;
 }
 
-/* "Are you sure?" box before deleting a chat (Staff inbox) */
 .navibot-confirm-delete {
   margin: 12px 16px 0;
   padding: 12px 14px;
@@ -946,17 +898,12 @@
   margin-top: 10px;
 }
 
-/* Floating SmartStore support */
 .navibot-floating .navibot-widget-button { background:#0f766e; }
 .navibot-floating .navibot-widget-panel { width:420px; max-height:calc(100vh - 110px); overflow-y:auto; padding:12px; }
 .navibot-floating-tools { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0; }
 .navibot-floating-tools button { font-size:12px; }
 .navibot-floating .navibot-inbox { min-width:0; }
 
-/* =========================================================
-   NAVIBOT FULL PAGE (left menu → NaviBot)
-   Takes the place of the main content area, so staff get a big inbox.
-   ========================================================= */
 .smart-layout > .navibot-page {
   flex: 1;
   min-width: 0;
@@ -975,7 +922,6 @@
   margin: 16px 0;
 }
 
-/* big inbox: taller list and chat, messages fill the space */
 .navibot-page .navibot-inbox {
   min-height: calc(100vh - 300px);
 }
@@ -994,13 +940,11 @@
   max-height: calc(100vh - 420px);
 }
 
-/* the corner pop-up takes no space in the page layout */
 .smart-layout > .navibot-floating {
   flex: 0 0 0;
   margin: 0;
 }
 
-/* pop-up is wider when staff open the Support inbox in it */
 .navibot-floating .navibot-widget-panel.wide {
   width: min(900px, calc(100vw - 48px));
 }

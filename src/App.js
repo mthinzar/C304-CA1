@@ -526,10 +526,6 @@ export default function App() {
         return 'For larger stock volumes';
     }
 
-    // ========================================
-    // NAVIBOT NAVIGATION
-    // ========================================
-
     const naviPage = intents.filter(
         item => page === 'Navi:' + item.id
     );
@@ -544,10 +540,6 @@ export default function App() {
 
         setPage('Navi:' + id);
     }
-
-    // ========================================
-    // NAVIBOT COLLECTION REQUEST
-    // ========================================
 
     const collectWords = [
         'collect',
@@ -586,8 +578,6 @@ export default function App() {
             return '';
         }
 
-        // Find requested product
-
         const matches = visible.filter(item => {
 
             const productId = item.sku || item.id;
@@ -604,8 +594,6 @@ export default function App() {
 
         const item = matches[0];
 
-        // Check urgency
-
         const foundUrgentWords = urgentWords.filter(
             word => lower.includes(word)
         );
@@ -615,8 +603,6 @@ export default function App() {
         if (foundUrgentWords.length > 0) {
             priority = 'Urgent';
         }
-
-        // Create request
 
         const newRequest = {
             id: Date.now(),
@@ -1229,8 +1215,6 @@ export default function App() {
 
                     <main>
 
-                        {/* NAVIBOT DETAIL PAGE */}
-
                         {isNaviPage && (
 
                             <div className="navibot-container navi-detail-page">
@@ -1272,8 +1256,6 @@ export default function App() {
 
                                 </div>
 
-                                {/* CHECK STOCK */}
-
                                 {page === 'Navi:stock' && (
 
                                     role === 'Guest' || role === 'Driver'
@@ -1289,8 +1271,6 @@ export default function App() {
 
                                 )}
 
-                                {/* PLAN A VISIT */}
-
                                 {page === 'Navi:visit' && (
 
                                     <>
@@ -1299,8 +1279,6 @@ export default function App() {
                                     </>
 
                                 )}
-
-                                {/* OPENING HOURS */}
 
                                 {page === 'Navi:hours' && (
 
@@ -1372,8 +1350,6 @@ export default function App() {
                             />
 
                         )}
-
-                        {/* LOCATION PAGE */}
 
                         {page === 'Location' && (
 
@@ -1565,8 +1541,6 @@ export default function App() {
                     </main>
 
                 )}
-
-                {/* NAVIBOT CHATBOT */}
 
                 <NaviBot
                     role={role}
