@@ -370,8 +370,6 @@ I used Claude (Anthropic's AI assistant) for:
 - **Coding:** moving my NaviBot into the team app, adding the full NaviBot page and the bigger staff inbox, fixing bugs (the staff reply not reaching the customer, the NaviBot folder name error, the missing `xlsx` package, NaviBot missing after a restructure), and rewriting parts so they only use techniques from our lessons (for example `.filter()` word lists instead of regular expressions).
 - **Understanding and testing:** explanations of how each part of the code works, and testing the app in the browser.
 
-I reviewed, ran and tested all the code, and I can explain how every part of NaviBot works.
-
 ### June
 
 _(To be added by June.)_
