@@ -35,7 +35,7 @@ All passwords are `demo1234`.
 | Admin | admin@smartstore.sg | Same as Staff |
 | Driver | driver@smartstore.sg | View and update their deliveries |
 
-**NaviBot staff inbox login** (inside the chat, for Staff / Admin): `may@smartstore.sg` / `demo1234`
+Staff and Admin open the **NaviBot Support inbox** with the same login. There is no separate chat login.
 
 ---
 
@@ -122,8 +122,8 @@ Customers, staff and drivers can use it from any device with a browser, without 
 | **Stock History** | Full history of stock movements and requests, with a details view | Customer, Staff, Admin |
 | **Deliveries** | Track deliveries. Staff and drivers update the status: Scheduled → In Transit → Arrived → Completed. | Customer, Staff, Admin, Driver |
 | **Location** | Warehouse location with a Google Maps directions link, plus opening hours with "Open now / Closed now" | Guests, Staff, Admin |
-| **NaviBot** (floating chat) | Answers common questions by keyword, accepts collection requests by chat, and hands over to a staff member. Includes Check stock, Plan a visit and Opening hours pages. | Everyone |
-| **NaviBot Staff Inbox** | Staff reply to customer chats, mark them urgent or resolved, and delete chats | Staff, Admin |
+| **NaviBot** (chatbot) | Opens as an **"Ask NaviBot" pop-up** on every page, or as a **full page** from the **NaviBot** item in the left menu. Answers common questions by keyword, has suggested questions, accepts collection requests by chat (e.g. "please collect FM001 urgent") and hands over to a staff member with **Talk to staff**. Each customer company keeps **its own chat**, and logged-in customers are not asked for their name again. Includes Check stock, Plan a visit and Opening hours pages. | Everyone |
+| **NaviBot Support Inbox** | Staff reply to customer chats, mark them urgent or resolved, and delete chats. Opens on the full NaviBot page or in a wide pop-up, using the staff member's SmartStore login. | Staff, Admin |
 
 ### Role-based access
 
@@ -194,14 +194,14 @@ src/
 ├── StockMovement.js      Customer collection requests
 ├── smartData.js          Mock data: inventory, companies, plans, deliveries, history
 ├── storageRules.js       Warehouse rules: zones, racks, shelves, shelf capacity, plan limits, finding a free shelf
-├── naviData.js           NaviBot data: replies, opening hours, staff accounts, sample chats
+├── naviData.js           NaviBot data: option buttons, keyword replies, opening hours, visit options, sample chats
 ├── SmartStore.css        Main styles
 └── components/NaviBot/
     ├── NaviBot.js        Chat state, customer and staff logic
     ├── ChatBox.js        Customer chat box
     ├── ChatParts.js      ChatMessage, Panel, MessageInput, getReply
     ├── InfoPanels.js     Check stock, Location, Visit planner, Opening hours
-    ├── Staff.js          Staff login and Staff Inbox
+    ├── Staff.js          Staff Support Inbox (reply, urgent, resolve, delete)
     └── NaviBot.css       NaviBot styles
 ```
 
@@ -227,12 +227,13 @@ App
 │   ├── Movement (Stock In / Stock Out / Stock History)
 │   ├── Deliveries
 │   └── NaviBot pages (StockInformation, WarehouseLocation, VisitPlanner, OpeningHours)
-└── NaviBot (floating chat)
+└── NaviBot (pop-up on every page, or full page from the NaviBot menu item)
     ├── ChatBox
     │   ├── ChatMessage × n
     │   └── MessageInput
-    ├── StaffLogin
-    └── StaffInbox
+    └── StaffInbox (Staff / Admin)
+        ├── ChatMessage × n
+        └── MessageInput
 ```
 
 Navigation uses a `page` state in `App.js` and conditional rendering (React Router is optional for CA1).
@@ -311,9 +312,12 @@ The `raw` folder contains sample inventory files (`FreshMart_SG.xlsx`, `Lim_Hard
 
 | Member | Responsible for |
 |---|---|
-| **June** | Storage Plans and Booking, Setup (register, simulated payment, Excel import), Inventory page, Storage Map, warehouse rules (`storageRules.js`), README and `index.js` |
+| **June** | Storage Plans and Booking, Setup (register, simulated payment, Excel import), Login, Inventory page, Storage Map, warehouse rules (`storageRules.js`), README and `index.js` |
 | **Jolin** | Dashboard, Stock In / Stock Out, Stock Movement and Stock History, Delivery tracking |
-| **May** | NaviBot (customer chat, staff handover, Staff Inbox), Check stock, Plan a visit, Opening hours and Location pages, Login and navigation |
+| **May** | NaviBot (customer chat, Talk to staff handover, Staff Support Inbox, chat collection requests), Check stock, Plan a visit, Opening hours and Location pages, NaviBot in the left menu |
+
+**May's files:** `src/components/NaviBot/` (`NaviBot.js`, `ChatBox.js`, `ChatParts.js`, `InfoPanels.js`, `Staff.js`, `NaviBot.css`) and `src/naviData.js`.
+**May's parts of `App.js`:** NaviBot in each role's menu, `naviPage` / `openNaviPage()`, the chat collection request (`collectWords`, `urgentWords`, `request()`), the Check stock / Plan a visit / Opening hours pages, the Location page and `<NaviBot />`.
 
 All three members worked together on testing, debugging and improving the app before submission.
 
@@ -334,10 +338,15 @@ All three members worked together on testing, debugging and improving the app be
 - **Commits / files:**
 
 ### May
-- **What I built:**
+- **What I built:** NaviBot, SmartStore's support chatbot. It opens as a pop-up on every page and as a full page from the left menu. It answers common questions by keyword, offers suggested questions, accepts collection requests by chat (e.g. "please collect FM001 urgent") and hands the chat over to staff with **Talk to staff**. Staff use the **Support Inbox** to reply and to mark chats urgent, resolve or delete them. I also built the Check stock, Plan a visit, Opening hours and Location pages.
 - **Video link:**
 - **Improvement made after feedback / testing:**
-- **Commits / files:**
+  - Staff had to log in a second time inside the chat, so the inbox now uses their SmartStore login.
+  - The staff inbox was too small in the pop-up, so I added a full NaviBot page in the menu and a wider pop-up.
+  - All customers shared one chat, so each company now has its own chat, and logged-in customers are not asked for their name.
+  - A staff member pressing "New chat" replaced a guest's chat, so staff now have their own chat.
+  - Code that was not from our lessons (e.g. regular expressions) was rewritten with lesson techniques such as `.filter()` word lists and if / else.
+- **Commits / files:** `src/components/NaviBot/` (6 files) and `src/naviData.js`, added step by step in 7 commits and merged through pull request #1, plus my earlier NaviBot commits from 24–27 Nov on the Mayyy branch.
 
 ### GitHub Insights
 
@@ -353,4 +362,20 @@ _(Add screenshots of the main pages here.)_
 
 ## 14. AI Use Acknowledgement
 
-_(State which parts used AI assistance, for example: "AI was used to help plan the README structure and explain React concepts. All code was reviewed, tested and understood by the team.")_
+### May
+
+I used Claude (Anthropic's AI assistant) for:
+
+- **Git and GitHub:** step-by-step guidance on pulling and switching branches, merging master into my branch, fixing merge conflicts, committing my work in small steps, and opening and merging a pull request into master.
+- **Coding:** moving my NaviBot into the team app, adding the full NaviBot page and the bigger staff inbox, fixing bugs (the staff reply not reaching the customer, the NaviBot folder name error, the missing `xlsx` package, NaviBot missing after a restructure), and rewriting parts so they only use techniques from our lessons (for example `.filter()` word lists instead of regular expressions).
+- **Understanding and testing:** explanations of how each part of the code works, and testing the app in the browser.
+
+I reviewed, ran and tested all the code, and I can explain how every part of NaviBot works.
+
+### June
+
+_(To be added by June.)_
+
+### Jolin
+
+_(To be added by Jolin.)_
