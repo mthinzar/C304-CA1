@@ -373,18 +373,19 @@ All three members worked together on testing, debugging and improving the app be
 ![alt text](image-4.png)
 
 5. Navi Bot Popup - Client Side (May)
+
 ![alt text](image-5.png)
 
-6. Navi Bot Support Popup - Staff / Admin Side (May)
+7. Navi Bot Support Popup - Staff / Admin Side (May)
 ![alt text](image-6.png)
 
-7. DashBoard Page - Staff / Admin Side (Jolin)
+8. DashBoard Page - Staff / Admin Side (Jolin)
 ![alt text](image-7.png)
 
-8. Stock Movement Page - Staff / Admin Side (Jolin)
+9. Stock Movement Page - Staff / Admin Side (Jolin)
 ![alt text](image-8.png)
 
-9. Delivery Tracking Page - Staff / Admin Side (Jolin)
+10. Delivery Tracking Page - Staff / Admin Side (Jolin)
 ![alt text](image-9.png)
 
 ---
