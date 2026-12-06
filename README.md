@@ -326,10 +326,14 @@ All three members worked together on testing, debugging and improving the app be
 ## 12. Individual Evidence
 
 ### June
-- **What I built:**
-- **Video link:**
-- **Improvement made after feedback / testing:**
-- **Commits / files:**
+- **What I built:** The customer onboarding and stock pages. Storage Plans (Small, Medium and Large, each with a product limit). Setup: register → demo payment → Excel import, where each product is placed on a free shelf automatically by category. Login. Inventory: search, add, edit and remove products, plus Download Excel. Storage Map: zoom, rack selection, search highlighting and moving products. Booking. I also wrote the shared warehouse rules in storageRules.js.
+- **Video link:** https://drive.google.com/file/d/1baNAfXZo6QLqroumrJ7PV2nGltZXBaGB/view?usp=sharing
+- **Improvement made after feedback / testing:**   - The Excel import put every product in Zone A, even furniture, on shelves used by other companies. Products are now placed by category (Furniture → Zone C), with a limit of 2 products per shelf.
+- When a zone was full, new products became Unassigned even though the warehouse had space, so they now go to a free shelf in another zone.
+- The storage plans only changed the price, so each plan now has a product limit, which is checked when adding products and importing Excel.
+- Users typed the zone, rack and shelf by hand when adding a product, so these are now assigned automatically, the same as the Excel import.
+- Code that was not from our lessons was rewritten with lesson techniques (controlled forms, map(), filter(), if / else).
+- **Commits / files:** src/App.js, src/Pages.js (Inventory, Booking, Storage Map), src/Setup.js, src/Login.js, src/storageRules.js and src/index.js, in commit e3b1130 on master, plus my earlier commits from 19–30 Nov (inventory table, search and filters, product form, mock data, README).
 
 ### Jolin
 - **What I built:**
@@ -350,13 +354,38 @@ All three members worked together on testing, debugging and improving the app be
 
 ### GitHub Insights
 
-_(Insert a screenshot of GitHub → Insights → Contributors here.)_
+![alt text](image.png)
 
 ---
 
 ## 13. Screenshots
 
-_(Add screenshots of the main pages here.)_
+1. Home Page - Storage Plan (June)
+![alt text](image-1.png)
+
+2. Home Page - Setup Excel Preview (June)
+![alt text](image-2.png)
+
+3. Home Page - Login (June)
+![alt text](image-3.png)
+
+4. Inventory Page - Product Management (June)
+![alt text](image-4.png)
+
+5. Navi Bot Popup - Client Side (May)
+![alt text](image-5.png)
+
+6. Navi Bot Support Popup - Staff / Admin Side (May)
+![alt text](image-6.png)
+
+7. DashBoard Page - Staff / Admin Side (Jolin)
+![alt text](image-7.png)
+
+8. Stock Movement Page - Staff / Admin Side (Jolin)
+![alt text](image-8.png)
+
+9. Delivery Tracking Page - Staff / Admin Side (Jolin)
+![alt text](image-9.png)
 
 ---
 
@@ -372,7 +401,11 @@ I used Claude (Anthropic's AI assistant) for:
 
 ### June
 
-_(To be added by June.)_
+I used Claude AI for: 
+
+- Coding: idea on uploading the Excel file into our website while ensuring only .xlsx file is being attached. bug fixes (all imported products going to Zone A, products becoming Unassigned when a zone was full), 
+- Github branch and master: guidance on pulling and pushing my code into github branch and merging into main without any conflicts with other team members code.
+- Understanding and testing:  explanation of logic on excel file download and uploading in order to understand the workflow of that functionality.
 
 ### Jolin
 
