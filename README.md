@@ -339,7 +339,7 @@ All three members worked together on testing, debugging and improving the app be
 
 ### May
 - **What I built:** NaviBot, SmartStore's support chatbot. It opens as a pop-up on every page and as a full page from the left menu. It answers common questions by keyword, offers suggested questions, accepts collection requests by chat (e.g. "please collect FM001 urgent") and hands the chat over to staff with **Talk to staff**. Staff use the **Support Inbox** to reply and to mark chats urgent, resolve or delete them. I also built the Check stock, Plan a visit, Opening hours and Location pages.
-- **Video link:**
+- **Video link:** https://drive.google.com/file/d/17r3h9a4IEYRxOPzQ0Lddb4hRkvjeHsCG/view?usp=sharing
 - **Improvement made after feedback / testing:**
   - Staff had to log in a second time inside the chat, so the inbox now uses their SmartStore login.
   - The staff inbox was too small in the pop-up, so I added a full NaviBot page in the menu and a wider pop-up.
